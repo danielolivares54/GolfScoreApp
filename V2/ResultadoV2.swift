@@ -35,7 +35,6 @@ struct ResultadoV2: View {
                 VStack(spacing: CSV2.s2) {
                     header
                     PairsNoticeCardV2(matchManager: matchManager)
-                    totalCard(total: rows.reduce(0) { $0 + $1.money }, individuals: individualRows.count, pairs: pairRows.count)
                     if rows.isEmpty {
                         Text("Configura jugadores en Setup para ver resultados.")
                             .font(.v2Body).foregroundStyle(CSV2.secondary)
@@ -62,34 +61,16 @@ struct ResultadoV2: View {
     // MARK: Cabecera
 
     private var header: some View {
-        HStack {
+        VStack(alignment: .leading, spacing: CSV2.s1) {
             BackButtonV2(title: "Hoyo \(currentHole)") { dismiss() }
-            Spacer()
-            Text("después de \(matchManager.completedHolesCountV2()) hoyos")
-                .font(.v2Label).foregroundStyle(CSV2.secondary)
+            Text(progressTitle).font(.v2Name).foregroundStyle(CSV2.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: Total
-
-    private func totalCard(total: Int, individuals: Int, pairs: Int) -> some View {
-        CardV2 {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(matchManager.yoAlias) · total en curso")
-                    .font(.v2Label).foregroundStyle(CSV2.secondary)
-                MoneyTextV2(amount: total, size: 32, weight: .regular)
-                Text(summaryLine(individuals: individuals, pairs: pairs))
-                    .font(.v2Label).foregroundStyle(CSV2.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(CSV2.s2)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func summaryLine(individuals i: Int, pairs p: Int) -> String {
-        "\(i) \(i == 1 ? "individual" : "individuales") · \(p) \(p == 1 ? "pareja activa" : "parejas activas")"
-    }
+    /// "Al hoyo 14 · B9 en juego" mientras se juega; "Ronda completa · 18 hoyos" al terminar (ver `resultadoProgressTitleV2`).
+    private var progressTitle: String { matchManager.resultadoProgressTitleV2() }
 
     // MARK: Tarjetas de matches
 
@@ -98,10 +79,11 @@ struct ResultadoV2: View {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     Text(title).frame(maxWidth: .infinity, alignment: .leading)
-                    Text("F9").frame(width: ColumnV2.status, alignment: .trailing)
-                    Text("B9").frame(width: ColumnV2.status, alignment: .trailing)
-                    Text("Unid").frame(width: ColumnV2.units, alignment: .trailing)
-                    Text("$").frame(width: ColumnV2.money, alignment: .trailing)
+                    // Una línea y escala mínima: con letra XXL las etiquetas no se parten ("UNI/D").
+                    Text("F9").lineLimit(1).minimumScaleFactor(0.6).frame(width: ColumnV2.status, alignment: .trailing)
+                    Text("B9").lineLimit(1).minimumScaleFactor(0.6).frame(width: ColumnV2.status, alignment: .trailing)
+                    Text("Match").lineLimit(1).minimumScaleFactor(0.6).frame(width: ColumnV2.match, alignment: .trailing)
+                    Text("Unid").lineLimit(1).minimumScaleFactor(0.6).frame(width: ColumnV2.units, alignment: .trailing)
                 }
                 .capsStyleV2()
                 .padding(.horizontal, CSV2.s2).padding(.vertical, 12)
@@ -115,7 +97,7 @@ struct ResultadoV2: View {
     }
 
     private func matchRow(_ row: MatchManager.ResultadoRowV2) -> some View {
-        // Tres zonas táctiles (sin botones anidados): nombre + F9 + B9 y $ abren el detalle del match;
+        // Dos zonas táctiles (sin botones anidados): nombre + F9 + B9 + Match abren el detalle del match;
         // la columna Unid abre el log de unidades (como la v1).
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 0) {
@@ -127,16 +109,14 @@ struct ResultadoV2: View {
                                 Text(rivals).font(.v2Label).foregroundStyle(CSV2.secondary)
                             }
                             strokesLine(row)
-                            if let bet = row.betText {
-                                Text(bet).font(.v2Label).foregroundStyle(CSV2.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         f9Status(row)
                             .frame(width: ColumnV2.status, alignment: .trailing)
                         MatchStatusV2(net: row.b9Net, played: row.b9Played)
                             .frame(width: ColumnV2.status, alignment: .trailing)
+                        matchStatus(row)
+                            .frame(width: ColumnV2.match, alignment: .trailing)
                     }
                     .frame(minHeight: 48)
                     .contentShape(Rectangle())
@@ -154,15 +134,6 @@ struct ResultadoV2: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Unidades \(row.unitsNet)")
                 .accessibilityHint("Abre el log de unidades")
-
-                Button { detailRow = row } label: {
-                    MoneyTextV2(amount: row.money, size: 16, weight: .semibold)
-                        .frame(width: ColumnV2.money, alignment: .trailing)
-                        .frame(minHeight: 48)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Abre el detalle del match")
             }
             Button { detailRow = row } label: {
                 detailLine(row).contentShape(Rectangle())
@@ -171,6 +142,12 @@ struct ResultadoV2: View {
         }
         .padding(.horizontal, CSV2.s2).padding(.vertical, 12)
         .frame(minHeight: 64)
+    }
+
+    /// Match = F9 + B9 (el concepto "Match" de matchResumenV2, el mismo número del detalle del match).
+    private func matchStatus(_ row: MatchManager.ResultadoRowV2) -> some View {
+        let net = matchManager.matchResumenV2(for: row.target)?.match.chips.first.flatMap { Int($0) } ?? 0
+        return MatchStatusV2(net: net, played: row.f9Played + row.b9Played)
     }
 
     /// Resultado del F9: con F9 en cero y las tres apuestas activas el F9 "salió Carry" (B9 y Match con el precio combinado).
@@ -195,9 +172,9 @@ struct ResultadoV2: View {
 
     private func detailText(_ row: MatchManager.ResultadoRowV2) -> Text {
         var parts: [Text] = []
-        if let price = row.f9CarryPrice {
-            parts.append(Text("F9 en cero · salió Carry · ").foregroundStyle(CSV2.secondary)
-                         + Text("$\(price) por unidad").foregroundStyle(CSV2.unitFg))
+        if row.f9CarryPrice != nil {
+            // El precio por unidad queda en el detalle del match.
+            parts.append(Text("F9 en cero · salió Carry").foregroundStyle(CSV2.secondary))
         }
         if !row.f9Presiones.isEmpty {
             parts.append(Text("F9 presiones ").foregroundStyle(CSV2.secondary)
@@ -208,9 +185,7 @@ struct ResultadoV2: View {
                          + Text(signedList(row.b9Presiones)).foregroundStyle(CSV2.ink))
         }
         if row.carryActive {
-            let color = row.carryMoney > 0 ? CSV2.green : row.carryMoney < 0 ? CSV2.red : CSV2.secondary
-            parts.append(Text("Carry ").foregroundStyle(CSV2.secondary)
-                         + Text(moneyStringV2(row.carryMoney)).foregroundStyle(color))
+            parts.append(Text("Carry").foregroundStyle(CSV2.secondary))   // sin monto: el dinero va en el detalle del match
         }
         guard var text = parts.first else { return Text("") }
         for part in parts.dropFirst() { text = text + Text("  ·  ").foregroundStyle(CSV2.secondary) + part }
@@ -238,8 +213,8 @@ struct ResultadoV2: View {
 /// Anchos de columna compartidos por la cabecera y las filas, para que todo quede alineado.
 private enum ColumnV2 {
     static let status: CGFloat = 44
-    static let units: CGFloat = 44
-    static let money: CGFloat = 72
+    static let units: CGFloat = 56
+    static let match: CGFloat = 72
 }
 
 /// Unidades netas: "+2" verde, "−1" rojo, "E" gris (misma lectura que la columna UNID de la v1).

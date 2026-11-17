@@ -26,9 +26,29 @@ struct ContentView: View {
                 }
             }
             .background(CSW.background)
+            // Siempre visible, en todas las pantallas: si el iPhone está al alcance (lo que ya sabe WatchModel.reachable).
+            .safeAreaInset(edge: .top, spacing: 0) { ConnectionBadge(reachable: model.reachable) }
         }
         .tint(CSW.green)
         .onAppear { model.requestState() }
+    }
+}
+
+// MARK: - Indicador de conexión con el iPhone
+
+private struct ConnectionBadge: View {
+    let reachable: Bool
+
+    var body: some View {
+        Text(reachable ? "● iPhone" : "● Sin iPhone · se manda después")
+            .font(.wCaps)
+            .foregroundStyle(reachable ? CSW.green : CSW.warning)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)   // si no cabe en una línea (42 mm), baja a dos y no se corta
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 2)
+            .background(CSW.background)
+            .accessibilityLabel(reachable ? "iPhone conectado" : "Sin iPhone. Lo que dictes se manda después")
     }
 }
 
@@ -201,14 +221,22 @@ private struct CardView: View {
 
     private var card: WatchCardDTO { model.card }
 
+    /// "HOYO 16 · PAR 3 · HCP 15 · 148 yd · LISTO 15": el mismo texto de siempre, armado por partes
+    /// (en una sola expresión el compilador no la resolvía en modo preview).
+    private var headerTitle: String {
+        var text = "HOYO \(card.hole.map(String.init) ?? "?")"
+        text += card.par.map { " · PAR \($0)" } ?? ""
+        text += model.context?.hcp.map { " · HCP \($0)" } ?? ""
+        text += model.context?.teeDistance.map { " · \($0) yd" } ?? ""
+        text += model.context?.lastDone.map { " · LISTO \($0)" } ?? ""
+        return text
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
                 HStack {
-                    Text("HOYO \(card.hole.map(String.init) ?? "?")" + (card.par.map { " · PAR \($0)" } ?? "")
-                         + (model.context?.hcp.map { " · HCP \($0)" } ?? "")
-                         + (model.context?.teeDistance.map { " · \($0) yd" } ?? "")
-                         + (model.context?.lastDone.map { " · LISTO \($0)" } ?? "")).font(.wCaps)
+                    Text(headerTitle).font(.wCaps)
                     Spacer()
                     if card.replaces { Text("REEMPLAZA").font(.wCaps).foregroundStyle(CSW.warning) }
                 }
@@ -425,4 +453,34 @@ private struct ResultView: View {
         chips: [.init(id: "o", kind: .oyes, text: "Oyes 1 FER · 2 DAN"), .init(id: "u:DAN:sandy", kind: .unit, text: "Sandy DAN")],
         heard: "", canApply: false, error: nil, processing: false, applied: nil, revision: 1)
     return ContentView(model: model)
+}
+
+// Vistas previas del inicio con el indicador, SIN el NavigationStack (la vista completa no se dibuja en el preview de Xcode).
+#Preview("Inicio + indicador · con iPhone") {
+    let model = WatchModel()
+    model.context = WatchContextDTO(hole: 8, par: 4, course: "CGM", hasKey: true, teeDistance: 372, lastDone: 7, ready: true, hcp: 11)
+    model.reachable = true
+    return VStack(spacing: 0) { ConnectionBadge(reachable: true); HomeView(model: model) }.background(CSW.background)
+}
+
+#Preview("Inicio + indicador · sin iPhone") {
+    let model = WatchModel()
+    model.context = WatchContextDTO(hole: 8, par: 4, course: "CGM", hasKey: true, teeDistance: 372, lastDone: 7, ready: true, hcp: 11)
+    model.reachable = false
+    return VStack(spacing: 0) { ConnectionBadge(reachable: false); HomeView(model: model) }.background(CSW.background)
+}
+
+// Mismo preview al ancho de la pantalla de 42 mm (187 × 223 pt): el indicador en dorado baja a dos líneas y no se corta.
+#Preview("42 mm · con iPhone", traits: .fixedLayout(width: 187, height: 223)) {
+    let model = WatchModel()
+    model.context = WatchContextDTO(hole: 8, par: 4, course: "CGM", hasKey: true, teeDistance: 372, lastDone: 7, ready: true, hcp: 11)
+    model.reachable = true
+    return VStack(spacing: 0) { ConnectionBadge(reachable: true); HomeView(model: model) }.background(CSW.background)
+}
+
+#Preview("42 mm · sin iPhone", traits: .fixedLayout(width: 187, height: 223)) {
+    let model = WatchModel()
+    model.context = WatchContextDTO(hole: 8, par: 4, course: "CGM", hasKey: true, teeDistance: 372, lastDone: 7, ready: true, hcp: 11)
+    model.reachable = false
+    return VStack(spacing: 0) { ConnectionBadge(reachable: false); HomeView(model: model) }.background(CSW.background)
 }

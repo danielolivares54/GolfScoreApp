@@ -162,9 +162,7 @@ extension MatchManager {
         let unidades = wallet?.unitsPoints ?? 0
         let roundDone = isRoundComplete()
 
-        let unitLines: [String] = entries.isEmpty ? ["Sin unidades registradas"] : entries.map { e in
-            "H\(e.hole) · \(e.player) · \(e.detail ?? e.type) (\(sg(e.units)))"
-        }
+        let unitLines: [String] = entries.isEmpty ? ["Sin unidades registradas"] : entries.map(\.lineV2)
         let campoTotal = entries.filter { !$0.type.hasPrefix("OYES") }.reduce(0) { $0 + $1.units }
         let oyesTotal = entries.filter { $0.type.hasPrefix("OYES") }.reduce(0) { $0 + $1.units }
 
@@ -276,5 +274,98 @@ extension MatchManager {
         case .pair(let laneId):
             setPairDoublePress(laneId: laneId, active: !isPairDoublePressActive(laneId: laneId))
         }
+    }
+}
+
+// MARK: - El porqué de cada hoyo (zoom hoyo por hoyo)
+
+extension MatchManager {
+    /// Una línea por hoyo de un match individual: por qué se ganó, se perdió o se empató, y si ese hoyo abrió una presión.
+    /// Solo lectura: sale de las mismas filas que pinta el zoom (`individualZoomRows`). No toca la respuesta hablada del reloj
+    /// (`watchWhyV2` queda como está); los dos leen los mismos datos pero cada uno arma su texto.
+    func holeWhyV2(opponentAlias opp: String, segment: String) -> [Int: String] {
+        let order = playOrder()
+        func position(_ hole: Int) -> Int { order.firstIndex(of: hole) ?? Int.max }
+        let rows = individualZoomRows(opponentAlias: opp, segmentOverride: segment).sorted { position($0.hole) < position($1.hole) }
+        var out: [Int: String] = [:]
+        var previousOpen = 0
+        for r in rows {
+            let mine = r.yoGross, his = r.oppGross
+            let net = "neto \(strokesTextV2(r.yoNet)) a \(strokesTextV2(r.oppNet))"
+            var text: String
+            if r.result > 0 {
+                text = mine < his ? "Ganas \(mine) a \(his)" : "Ganas por tu stroke"
+            } else if r.result < 0 {
+                text = mine > his ? "Pierdes \(mine) a \(his)" : "Pierdes por su stroke"
+            } else if mine == his {
+                text = "Empate \(mine) a \(his)"
+            } else {
+                text = "Empate por \(r.yoStrokes > r.oppStrokes ? "tu" : "su") stroke (\(net))"
+            }
+            // Una presión nueva abierta en este hoyo: se dice cómo va la vuelta.
+            if r.openPressures.count > previousOpen {
+                let v = r.vueltaAccum
+                let state = v > 0 ? "Vas \(v) arriba" : v < 0 ? "Vas \(-v) abajo" : "Vuelta pareja"
+                text += ". \(state): abre presión"
+            }
+            previousOpen = r.openPressures.count
+            out[r.hole] = text
+        }
+        return out
+    }
+}
+
+// MARK: - Cómo se lee una unidad (log de unidades y desplegable "Unidades" del detalle del match)
+
+extension UnitLogEntry {
+    /// Las unidades se guardan desde "tu lado" (`player`): positiva = la hizo tu lado, negativa = el rival (`vs`).
+    /// Las de campo en parejas traen al jugador en `detail` ("FER · birdie").
+    private var fieldActorV2: String {
+        if scope == .parejas, !type.hasPrefix("OYES"), let d = detail, let r = d.range(of: " · ") { return String(d[..<r.lowerBound]) }
+        return units > 0 ? player : (vs ?? "rival")
+    }
+
+    private func readableV2(_ text: String) -> String { text.replacingOccurrences(of: "_", with: " ").lowercased() }
+
+    /// "Oyes: FER 1º, tú 3º": los puestos salen de `detail` ("rank 3 vs 1" = tú 3, rival 1; en parejas "best 1 vs 2" = lado base 1, rival 2).
+    var oyesTextV2: String? {
+        guard type.hasPrefix("OYES"), let d = detail else { return nil }
+        let words = d.split(separator: " ").map(String.init)
+        guard words.count == 4, words[2] == "vs", let mine = Int(words[1]), let his = Int(words[3]),
+              words[0] == "rank" || words[0] == "best" else { return nil }
+        let me = scope == .parejas ? player : "tú"
+        return "Oyes: \(vs ?? "rival") \(his)º, \(me) \(mine)º"
+    }
+
+    /// Lo que deja la unidad: en individual se habla de ti ("ganas 1", "pierdes 1"); en parejas, del lado base.
+    var effectV2: String {
+        let n = abs(units)
+        if scope == .parejas { return "\(player) \(units > 0 ? "gana" : "pierde") \(n)" }
+        return "\(units > 0 ? "ganas" : "pierdes") \(n)"
+    }
+
+    /// (en negritas, resto) de la línea; nil si la unidad no tiene valor (3 Putt, orden de Oyes): ahí no hay quién gane ni pierda.
+    var partsV2: (lead: String, rest: String)? {
+        guard units != 0 else { return nil }
+        if let oyes = oyesTextV2 {
+            let lead = "Oyes:"
+            return (lead, String(oyes.dropFirst(lead.count + 1)) + " → " + effectV2)
+        }
+        return (fieldActorV2, readableV2(detail ?? type) + " → " + effectV2)
+    }
+
+    /// La línea completa en texto plano: "H14 · FER birdie → pierdes 1". Sin valor: como antes.
+    var lineV2: String {
+        guard let parts = partsV2 else { return "H\(hole) · \(player) · \(detail ?? type) (0)" }
+        return "H\(hole) · \(parts.lead) \(parts.rest)"
+    }
+}
+
+extension MatchManager {
+    /// Encabezado de Resultado: "Al hoyo 14 · B9 en juego" mientras se juega; "Ronda completa · 18 hoyos" cuando ya no queda ninguno por jugar.
+    func resultadoProgressTitleV2() -> String {
+        if isRoundComplete() { return "Ronda completa · \(playOrder().count) hoyos" }
+        guard let last = lastHoleHeldV2() else { return "Sin hoyos anotados" }
+        return "Al hoyo \(last) · \(currentSegmentV2) en juego"
     }
 }

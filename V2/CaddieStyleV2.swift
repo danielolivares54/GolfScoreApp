@@ -299,7 +299,6 @@ struct RoundBarV2: View {
     let onTarjeta: () -> Void
     let onEvento: () -> Void
     let onMic: () -> Void
-    let onNota: () -> Void
     let onResultado: () -> Void
 
     var body: some View {
@@ -319,11 +318,10 @@ struct RoundBarV2: View {
             }
             .buttonStyle(.plain).frame(maxWidth: .infinity)
             .accessibilityLabel(isRecording ? "Detener dictado" : "Dictar el hoyo")
-            tab("Reglas/Notas", "pencil", action: onNota)
             tab("Resultado", "chart.bar", on: active == .resultado, action: onResultado)
         }
         .frame(minHeight: 84)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // cinco pestañas: la barra no crece más
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // cuatro pestañas: la barra no crece más
         .background(CSV2.surface)
         .overlay(alignment: .top) { Rectangle().fill(CSV2.line).frame(height: 1) }
     }
@@ -450,7 +448,7 @@ extension Color {
             MatchStatusV2(net: -1, played: 5); MoneyTextV2(amount: 125)
         }
         Spacer()
-        RoundBarV2(onTarjeta: {}, onEvento: {}, onMic: {}, onNota: {}, onResultado: {})
+        RoundBarV2(onTarjeta: {}, onEvento: {}, onMic: {}, onResultado: {})
     }
     .padding().background(CSV2.background)
 }

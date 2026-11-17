@@ -26,6 +26,12 @@ struct MatchDetailV2: View {
     @State private var unitLogSegment: String?
     @State private var showBetEdit = false
 
+    init(matchManager: MatchManager, row: MatchManager.ResultadoRowV2, initiallyExpanded: Set<String> = []) {
+        self.matchManager = matchManager
+        self.row = row
+        _expanded = State(initialValue: initiallyExpanded)   // solo para vistas previas; en la app todo arranca cerrado
+    }
+
     private var target: UnitLogTarget { row.target }
 
     var body: some View {
@@ -421,4 +427,11 @@ private struct RefreshTileV2: View {
     let row = manager.resultadoRowsV2().first { $0.rivalsText == "RIC – ANS" }!
     return MatchDetailV2(matchManager: manager, row: row)
 }
+#Preview("MatchDetailV2 · FER, Unidades abierto", traits: .fixedLayout(width: 402, height: 1700)) {
+    let manager = MatchManager()
+    manager.loadDemo18()
+    let row = manager.resultadoRowsV2().first { $0.title == "FER" }!
+    return MatchDetailV2(matchManager: manager, row: row, initiallyExpanded: ["Unidades"])
+}
 #endif
+

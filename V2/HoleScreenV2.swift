@@ -17,12 +17,10 @@ struct HoleScreenV2: View {
 
     @State private var showTarjeta = false
     @State private var showResultado = false
-    @State private var showAudit = false
     @State private var showSetup = false
     @State private var showHistory = false
     @State private var showCloseConfirm = false
     @State private var showEvento = false
-    @State private var showNota = false
     @State private var showVoice = false
     @State private var showBetSwitches = false
     @State private var showSkins = false
@@ -75,7 +73,6 @@ struct HoleScreenV2: View {
                 onTarjeta: { showTarjeta = true },
                 onEvento: { showEvento = true },
                 onMic: { showVoice = true },
-                onNota: { showNota = true },
                 onResultado: { showResultado = true }
             )
         }
@@ -86,7 +83,6 @@ struct HoleScreenV2: View {
         .sheet(isPresented: $showBetSwitches) { BetSwitchesSheetV2(matchManager: matchManager) }
         .sheet(isPresented: $showSkins) { SkinsV2(matchManager: matchManager) }
         .sheet(isPresented: $showResultado) { ResultadoV2(matchManager: matchManager) }
-        .sheet(isPresented: $showAudit) { AuditV2(matchManager: matchManager) }
         .sheet(isPresented: $showSetup) { SetupV2(matchManager: matchManager) }
         .sheet(isPresented: $showHistory) { HistorialV2() }
         .sheet(isPresented: $showEvento) { EventSheetV2(matchManager: matchManager, hole: currentHole).presentationDetents([.medium, .large]) }
@@ -100,7 +96,6 @@ struct HoleScreenV2: View {
             }
         }
         .overlay(alignment: .bottom) { voiceBanner.padding(.bottom, 72) }
-        .sheet(isPresented: $showNota) { NoteSheetV2(matchManager: matchManager, hole: currentHole).presentationDetents([.medium, .large]) }
         .confirmationDialog("¿Cerrar ronda?", isPresented: $showCloseConfirm, titleVisibility: .visible) {
             Button("Cerrar Ronda", role: .destructive) {
                 matchManager.closeRound()
@@ -125,25 +120,28 @@ struct HoleScreenV2: View {
             }
             HStack(spacing: CSV2.s1) {
                 auditButton
-                if matchManager.isSkinsEnabled {
-                    iconButton("list.bullet.rectangle", label: "Skins") { showSkins = true }
-                }
-                iconButton("gearshape", label: "Setup") { showSetup = true }
-                iconButton("clock.arrow.circlepath", label: "Historial") { showHistory = true }
-                iconButton("flag.checkered", label: "Cerrar ronda", tint: CSV2.red) { showCloseConfirm = true }
+                moreMenu
             }
         }
     }
 
-    private func iconButton(_ symbol: String, label: String, tint: Color = CSV2.ink, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.system(.title3)).foregroundStyle(tint)
+    /// "⋯": lo que no se usa entre golpe y golpe. Cada opción abre lo mismo que antes (mismas variables `show…`).
+    private var moreMenu: some View {
+        Menu {
+            Button { showSetup = true } label: { Label("Setup", systemImage: "gearshape") }
+            Button { showHistory = true } label: { Label("Historial", systemImage: "clock.arrow.circlepath") }
+            if matchManager.isSkinsEnabled {
+                Button { showSkins = true } label: { Label("Skins", systemImage: "list.bullet.rectangle") }
+            }
+            Button { showBetSwitches = true } label: { Label("Apuestas de la ronda", systemImage: "slider.horizontal.3") }
+            Button(role: .destructive) { showCloseConfirm = true } label: { Label("Cerrar ronda", systemImage: "flag.checkered") }
+        } label: {
+            Image(systemName: "ellipsis").font(.system(.title3, weight: .bold)).foregroundStyle(CSV2.ink)
                 .frame(width: CSV2.minTap, height: CSV2.minTap)
                 .background(CSV2.surface, in: Circle())
                 .overlay(Circle().stroke(CSV2.line))
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel("Más opciones")
     }
 
     // Semáforo de la auditoría: mismos criterios que el de la v1 (falta score = rojo, faltan putts = naranja).
@@ -161,7 +159,7 @@ struct HoleScreenV2: View {
 
     private var auditButton: some View {
         let state = auditState
-        return Button { showAudit = true } label: {
+        return Button { showTarjeta = true } label: {
             HStack(spacing: 6) {
                 Circle().fill(state.color).frame(width: 14, height: 14)
                 Text(state.caption).font(.v2Label).foregroundStyle(CSV2.ink).lineLimit(1)
@@ -223,25 +221,9 @@ struct HoleScreenV2: View {
                     ForEach(rows) { row in
                         Button { showResultado = true } label: { statusChip(row) }.buttonStyle(.plain)
                     }
-                    betsChip
                 }
             }
         }
-    }
-
-    /// Las apuestas activas ("todas activas" / "sin Oyes en 2"): un toque para apagar o prender.
-    private var betsChip: some View {
-        Button { showBetSwitches = true } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Label("Apuestas", systemImage: "slider.horizontal.3").font(.v2Label).foregroundStyle(CSV2.green)
-                Text(matchManager.betSwitchesSummaryV2).font(.v2Label).foregroundStyle(CSV2.secondary).lineLimit(1)
-            }
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .background(CSV2.surface, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(CSV2.green.opacity(0.4)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Apuestas activas, \(matchManager.betSwitchesSummaryV2)")
     }
 
     private func statusChip(_ row: MatchManager.ResultadoRowV2) -> some View {
@@ -249,10 +231,8 @@ struct HoleScreenV2: View {
         let inB9 = row.b9Played > 0
         return VStack(alignment: .leading, spacing: 4) {
             Text(row.title).font(.v2Label).foregroundStyle(CSV2.secondary).lineLimit(1)
-            HStack(spacing: 8) {
-                MatchStatusV2(net: inB9 ? row.b9Net : row.f9Net, played: inB9 ? row.b9Played : row.f9Played)
-                MoneyTextV2(amount: row.money, size: 14, weight: .semibold)
-            }
+            // Durante el hoyo importa el marcador; el dinero está en el detalle del match.
+            MatchStatusV2(net: inB9 ? row.b9Net : row.f9Net, played: inB9 ? row.b9Played : row.f9Played)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(CSV2.surface, in: RoundedRectangle(cornerRadius: 12))

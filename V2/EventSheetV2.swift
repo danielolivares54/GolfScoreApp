@@ -28,6 +28,7 @@ struct EventSheetV2: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedAlias: String?
     @State private var showCatalog = false
+    @State private var showNota = false
 
     private var alias: String? { selectedAlias ?? matchManager.players.first?.alias }
 
@@ -52,11 +53,27 @@ struct EventSheetV2: View {
                             .font(.v2Body).foregroundStyle(CSV2.green).frame(maxWidth: .infinity, minHeight: CSV2.minTap)
                     }
                     .buttonStyle(.plain)
+                    // La pestaña Reglas/Notas ya no está en la barra: se abre desde aquí, con la misma hoja.
+                    Button { showNota = true } label: {
+                        HStack {
+                            Label("Reglas / Notas", systemImage: "pencil").font(.v2Body)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.system(.subheadline, weight: .semibold))
+                        }
+                        .foregroundStyle(CSV2.ink)
+                        .padding(.horizontal, CSV2.s2)
+                        .frame(maxWidth: .infinity, minHeight: CSV2.minTap)
+                        .background(CSV2.surface, in: RoundedRectangle(cornerRadius: CSV2.rCard))
+                        .overlay(RoundedRectangle(cornerRadius: CSV2.rCard).stroke(CSV2.line))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Reglas y notas del hoyo \(hole)")
                 }
                 .padding(CSV2.s2)
             }
         }
         .sheet(isPresented: $showCatalog) { CatalogoV2(matchManager: matchManager) }
+        .sheet(isPresented: $showNota) { NoteSheetV2(matchManager: matchManager, hole: hole).presentationDetents([.medium, .large]) }
     }
 
     private var playerPicker: some View {

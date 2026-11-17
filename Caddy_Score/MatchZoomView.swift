@@ -312,9 +312,11 @@ struct MatchZoomView: View {
         // Con el Carry activo, cada hoyo de B9 muestra además cómo queda con carry (dorado).
         let carryAccumInd: [Int: (vuelta: Int, pres: [Int])] = segment == "B9"
             ? matchManager.carryAccumByHole(laneId: nil, opponentAlias: opp) : [:]
+        let whyByHole = matchManager.holeWhyV2(opponentAlias: opp, segment: segment)
         zoomHeaderRow(rightAliases: [opp])
         ForEach(Array(holes.enumerated()), id: \.offset) { idx, hole in
             if let r = rowsByHole[hole] {
+              VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 10) {
                     zoomHoleCell(hole)
                     playerScoreCell(alias: matchManager.yoAlias, hole: hole, gross: r.yoGross, net: r.yoNet, strokes: r.yoStrokes, carryExtra: matchManager.individualCarryExtraStroke(opponentAlias: opp, alias: matchManager.yoAlias, hole: hole), carryDiverges: matchManager.individualCarryDivergesAtHole(opponentAlias: opp, hole: hole), isMySide: true, color: .cInk, width: playerColWidth)
@@ -322,7 +324,16 @@ struct MatchZoomView: View {
                     zoomResultCell(r.result, carry: carryAccumInd[hole] != nil ? matchManager.individualCarryHoleResults(opponentAlias: opp, hole: hole)?.with : nil)
                     zoomAccumCell(vuelta: r.vueltaAccum, pres: presionSeries[idx], carry: carryAccumInd[hole])
                 }
-                .padding(.horizontal, 16).padding(.vertical, 13)
+                // El porqué de este hoyo (en una línea que se ajusta, no se corta).
+                if let why = whyByHole[hole] {
+                    Text(why)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.cMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+              }
+              .padding(.horizontal, 16).padding(.vertical, 13)
             } else {
                 zoomPlaceholderRow(hole: hole)
             }
@@ -383,6 +394,12 @@ struct MatchZoomView: View {
             let carryResult: Int? = (segment == "B9" && matchManager.isPairCarryActive(laneId: laneId))
                 ? matchManager.pairCarryResultB9(laneId: laneId) * sign : nil
             zoomSubtotalRow(segment: segment, vuelta: subtotalVuelta, pres: subtotalPres, strokes: strokeTotals, carry: carryResult)
+            // En parejas la línea del porqué no se hizo todavía (mejor bola y strokes por pareja no salen directo de las filas).
+            Text("El porqué de cada hoyo solo está en los matches individuales.")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.cMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16).padding(.vertical, 10)
         } else {
             zoomPlaceholderRow(hole: 0)
         }
@@ -679,20 +696,30 @@ struct UnitLogDetailView: View {
     // columnas separadas (hoyo, tipo y rival ya caben en la misma oración).
     private func entryRow(_ e: UnitLogEntry) -> some View {
         let color = e.units > 0 ? wonColor : e.units < 0 ? lostColor : Color.secondary
-        let verb = e.units > 0 ? "gana" : e.units < 0 ? "pierde" : "marca"
-        let unitsLabel = e.units > 0 ? "+\(e.units)" : "\(e.units)"
         let typeLabel = e.detail ?? e.type
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("H\(e.hole)")
                 .font(.caption.monospacedDigit().bold())
                 .foregroundColor(.secondary)
-                .frame(width: 30, alignment: .leading)
-            HStack(spacing: 0) {
-                Text("\(e.player) ").fontWeight(.bold)
-                Text("\(verb) unidad (\(unitsLabel)) · \(typeLabel)\(e.vs.map { " vs \($0)" } ?? "")")
+                .fixedSize()   // con letra grande "H14" no se parte en dos líneas
+                .frame(minWidth: 30, alignment: .leading)
+            if let parts = e.partsV2 {
+                // "FER birdie → pierdes 1" / "Oyes: FER 1º, tú 3º → pierdes 1": quién y qué te deja (mismo texto que el detalle del match).
+                HStack(spacing: 0) {
+                    Text("\(parts.lead) ").fontWeight(.bold)
+                    Text(parts.rest)
+                }
+                .font(.caption)
+                .foregroundColor(color)
+            } else {
+                // Sin valor (3 Putt, orden de Oyes…): no hay quién gane ni pierda.
+                HStack(spacing: 0) {
+                    Text("\(e.player) ").fontWeight(.bold)
+                    Text("marca unidad (0) · \(typeLabel)\(e.vs.map { " vs \($0)" } ?? "")")
+                }
+                .font(.caption)
+                .foregroundColor(color)
             }
-            .font(.caption)
-            .foregroundColor(color)
         }
     }
 }
@@ -1003,3 +1030,33 @@ enum HoleAudit {
         manager.playOrder()
     }
 }
+
+
+#if DEBUG
+#Preview("MatchZoomView · ROB F9") {
+    let manager = MatchManager()
+    manager.loadDemo18()
+    return MatchZoomView(matchManager: manager, target: .individual("ROB"), initialSegment: "F9")
+}
+
+#Preview("MatchZoomView · ROB B9") {
+    let manager = MatchManager()
+    manager.loadDemo18()
+    return MatchZoomView(matchManager: manager, target: .individual("ROB"), initialSegment: "B9")
+}
+
+#Preview("MatchZoomView · pareja") {
+    let manager = MatchManager()
+    manager.loadDemo18()
+    return MatchZoomView(matchManager: manager, target: .pair(manager.lanes[0].id), initialSegment: "F9")
+}
+
+#Preview("UnitLogDetailView · FER") {
+    let manager = MatchManager()
+    manager.loadDemo18()
+    let target = UnitLogTarget.individual("FER")
+    return NavigationStack {
+        UnitLogDetailView(title: manager.unitLogTitleV2(target), entries: manager.unitLogEntriesV2(target, segment: "ALL"))
+    }
+}
+#endif
