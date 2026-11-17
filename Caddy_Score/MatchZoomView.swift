@@ -4,28 +4,16 @@ import SwiftUI
 
 private extension Color {
     static let cBg        = Color(red: 0.965, green: 0.953, blue: 0.925)
-    static let cSurface   = Color.white
-    static let cBorder    = Color(red: 0.890, green: 0.875, blue: 0.824)
-    static let cRowDiv    = Color(red: 0.941, green: 0.929, blue: 0.898)
     static let cInk       = Color(red: 0.110, green: 0.137, blue: 0.129)
     static let cMuted     = Color(red: 0.431, green: 0.416, blue: 0.361)
     static let cFairway   = Color(red: 0.114, green: 0.627, blue: 0.310) // #1DA04F, verde de marca (logo)
     static let cFairwayL  = Color(red: 0.247, green: 0.420, blue: 0.290)
-    static let cGreenHint = Color(red: 0.620, green: 0.729, blue: 0.627)
     static let cBrick     = Color(red: 0.659, green: 0.275, blue: 0.184)
     static let cGold      = Color(red: 0.784, green: 0.608, blue: 0.235)
-    static let cSegBg     = Color(red: 0.906, green: 0.886, blue: 0.824)
     static let cDisabled  = Color(red: 0.855, green: 0.835, blue: 0.769)
 }
 
-// MARK: - ContentView
-
 // MARK: - Tipos compartidos (vienen de la v1; la raíz de la app es ContentViewV2)
-
-struct ScoreCorrection: Equatable {
-    let hole: Int
-    let alias: String
-}
 
 // MARK: - Archivo de resultado al cerrar ronda (CAMBIOS_CADDIE_v2.md #6)
 // DTOs propios en vez de hacer Codable a WalletLine/PlayerModel (archivos congelados).
@@ -109,28 +97,6 @@ struct RoundResultFile: Codable {
 
 // MARK: - Shared utilities
 
-struct ActivityView: UIViewControllerRepresentable {
-    let activityItems: [Any]
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
-    }
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
-}
-
-extension View {
-    @ViewBuilder
-    func caddySheetDetents() -> some View {
-        if #available(iOS 16.0, *) {
-            self.presentationDetents([.large])
-        } else { self }
-    }
-}
-
-
-private func caddyMoneyColor(_ v: Int) -> Color { v > 0 ? .cFairwayL : v < 0 ? .cBrick : .cMuted }
-private func caddyMoneyStr(_ v: Int) -> String { v == 0 ? "$0" : (v > 0 ? "+$\(v)" : "-$\(abs(v))") }
-// Resultado de un hoyo como "E", "+2", "-1" (mismo formato que la columna Res del Zoom).
-private func caddyResultStr(_ v: Int) -> String { v == 0 ? "E" : (v > 0 ? "+\(v)" : "\(v)") }
 
 // Muestra strokes sin decimal cuando es entero, con un decimal cuando hay medio punto (ej. "1", "1.5").
 private func caddyStrokeStr(_ v: Double) -> String {
@@ -138,14 +104,6 @@ private func caddyStrokeStr(_ v: Double) -> String {
 }
 
 // MARK: - Resultados sheet — Caddie Briefing por oponente
-
-// Destino del detalle de unidades (Manual punto 14) — un matchup individual o una lane de parejas.
-// Petición de log de unidades: match + segmento ("F9", "B9", "ALL" o nil = el segmento en juego).
-struct UnitLogRequest: Identifiable {
-    let id = UUID()
-    let target: UnitLogTarget
-    let segment: String?
-}
 
 enum UnitLogTarget: Identifiable {
     case individual(String)
@@ -800,14 +758,6 @@ struct MatchResumen {
 
 // MARK: - Helpers
 
-private func formatoMonto(_ n: Int) -> String {
-    let s = n > 0 ? "+" : (n < 0 ? "−" : "")
-    return "\(s)$\(abs(n).formatted(.number.locale(Locale(identifier: "es_MX"))))"
-}
-private func colorMonto(_ n: Int) -> Color {
-    n > 0 ? .green : (n < 0 ? .red : .secondary)
-}
-
 // MARK: - Tarjeta Carry B9 (B9 normal vs B9 con el stroke del Carry)
 
 struct CarryB9CardView: View {
@@ -1039,19 +989,6 @@ enum HoleAudit {
             )
         }
     }
-
-    static func incompleteCount(manager: MatchManager) -> Int {
-        playedHoles(manager: manager).filter { $0.hasWarning }.count
-    }
-
-    static func focusedHole(manager: MatchManager) -> Int {
-        let window = holeWindow(manager: manager)
-        let lastWithData = window.last { hole in
-            manager.players.contains { p in manager.getScore(hole: hole, player: p.alias) > 0 }
-        }
-        return lastWithData ?? manager.expectedNextHole()
-    }
-
     // Los 18 hoyos en orden de juego — playedHoles() ya filtra a solo los que tienen algún
     // score anotado, así que esto cubre F9 y B9 a la vez. Antes devolvía solo un segmento de 9
     // (F9 o B9, el que tuviera datos), así que apenas se empezaba a anotar B9 los hoyos ya

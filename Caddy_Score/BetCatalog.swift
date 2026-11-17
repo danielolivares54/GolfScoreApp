@@ -261,19 +261,6 @@ final class BetDefinitionStore: ObservableObject {
         save()
     }
 
-    // Escritura desde la pantalla de dinero: units > 0 abre la apuesta con ese precio, 0 la cierra.
-    func setPutts(scope: PuttsBetMode, units: Int) {
-        guard let idx = entries.firstIndex(where: { $0.tag == Self.puttsTag }) else { return }
-        entries[idx].puttsScope = scope
-        if units > 0 {
-            entries[idx].units = units
-            entries[idx].isEnabled = true
-        } else {
-            entries[idx].isEnabled = false
-        }
-        save()
-    }
-
     func upsert(_ def: BetDefinition) {
         if let idx = entries.firstIndex(where: { $0.id == def.id }) {
             entries[idx] = def

@@ -48,15 +48,3 @@ struct GolfScoreRecord: Codable {
 
 // MARK: - Totales por Jugador
 
-struct PlayerTotals: Codable {
-    let player: String
-    var totalStrokes: Int
-    var totalPutts: Int
-    var totalPenalties: Int
-    var birdies: Int
-    var eagles: Int
-    var pars: Int
-    var bogeys: Int
-    var doubleBogeys: Int
-    var netScore: Int
-}

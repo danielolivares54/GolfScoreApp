@@ -28,7 +28,6 @@ enum AppKeys {
     static let currentHoleIndex = "currentHoleIndex"
     /// "v2" (default) o "v1" (modo Pro: se conserva como opción, pero la app se usa en v2).
     static let uiVersion = "uiVersion"
-    static let uiVersionDefault = "v2"
 }
 
 // MARK: - Carátula (splash dibujado en SwiftUI)
@@ -66,7 +65,6 @@ struct SplashView: View {
     static let brandGreen = Color(red: 0.114, green: 0.627, blue: 0.310)  // #1DA04F
     static let inkColor   = Color(red: 0.043, green: 0.122, blue: 0.090)  // #0B1F17
     static let bgColor    = Color(red: 0.961, green: 0.965, blue: 0.949)  // #F5F6F2
-    static let ballBorder = Color(red: 0.788, green: 0.820, blue: 0.796)  // #C9D1CB
 
     var body: some View {
         ZStack {

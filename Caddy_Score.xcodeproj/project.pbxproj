@@ -164,7 +164,6 @@
 				MatchZoomView.swift,
 				PlayerDirectory.swift,
 				PlayerDirectoryView.swift,
-				TextUtils.swift,
 			);
 			target = F8667F582F413A6400F2F850 /* Caddy_Score */;
 		};

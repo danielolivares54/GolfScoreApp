@@ -603,17 +603,6 @@ class MatchManager: ObservableObject {
         return true
     }
 
-    func removePlayers(at offsets: IndexSet) {
-        for idx in offsets.sorted(by: >) {
-            if idx < players.count {
-                if players[idx].alias == yoAlias { continue }
-                players.remove(at: idx)
-            }
-        }
-        onPlayersChanged()
-        objectWillChange.send()
-    }
-
     func suggestAlias(for name: String) -> String {
         let letters = name.uppercased().filter { $0.isLetter }
         if letters.isEmpty { return "" }
@@ -854,13 +843,6 @@ class MatchManager: ObservableObject {
         case .byRound: sign = f9 + b9 + all
         }
         return sign * puttsBetUnits
-    }
-
-    func setPuttsBet(mode: PuttsBetMode, units: Int) {
-        puttsBetMode = mode
-        puttsBetUnits = max(0, units)
-        BetDefinitionStore.shared.setPutts(scope: mode, units: puttsBetUnits)
-        objectWillChange.send()
     }
 
     func applyBetTemplate(_ template: BetTemplate) {
@@ -1263,16 +1245,6 @@ class MatchManager: ObservableObject {
             }
     }
 
-    func unitCountForHole(_ hole: Int) -> Int {
-        (unitEventsByHole[hole]?.count ?? 0) + calculatedUnitEventsForHole(hole).count
-    }
-
-    func unitNetForAlias(_ alias: String, segmentOverride: String? = nil) -> Int {
-        unitEventsForZoom(segmentOverride: segmentOverride)
-            .filter { $0.alias == alias }
-            .reduce(0) { $0 + $1.units }
-    }
-
     func unitLogEntriesForZoom(segmentOverride: String? = nil, includeIndividual: Bool = true, includePair: Bool = true) -> [UnitLogEntry] {
         let holes = zoomHolesForCurrentRound(segmentOverride: segmentOverride)
         if holes.isEmpty { return [] }
@@ -1500,12 +1472,6 @@ class MatchManager: ObservableObject {
         return total
     }
 
-    func hasIndividualUnitWin(hole: Int, alias: String) -> Bool {
-        let manual = (unitEventsByHole[hole] ?? []).filter { $0.alias == alias && isUnitCodeActive($0.code) }.reduce(0) { $0 + $1.units }
-        let calc = calculatedUnitEventsForHole(hole).filter { $0.alias == alias }.reduce(0) { $0 + $1.units }
-        return (manual + calc) > 0
-    }
-
     func hasPairUnitWin(hole: Int, alias: String) -> Bool {
         for lane in activeLanes {
             let inBase = lane.base.contains(alias)
@@ -1646,20 +1612,6 @@ class MatchManager: ObservableObject {
         return true
     }
 
-    func filledCountForHole(_ hole: Int) -> Int {
-        var count = 0
-        for p in players {
-            if getScore(hole: hole, player: p.alias) > 0 {
-                count += 1
-            }
-        }
-        return count
-    }
-
-    func missingPlayersForHole(_ hole: Int) -> [String] {
-        return players.filter { getScore(hole: hole, player: $0.alias) <= 0 }.map { $0.alias }
-    }
-
     // Los 18 hoyos capturados por todos los jugadores — el Match solo se cobra al terminar la ronda.
     func isRoundComplete() -> Bool {
         let order = playOrder()
@@ -1676,17 +1628,6 @@ class MatchManager: ObservableObject {
         return last
     }
 
-    func firstIncompleteHole() -> Int? {
-        if players.isEmpty { return nil }
-        for h in playOrder() {
-            let filled = filledCountForHole(h)
-            if filled > 0 && filled < players.count {
-                return h
-            }
-        }
-        return nil
-    }
-
     func expectedNextHole() -> Int {
         let order = playOrder()
         if let last = lastCompleteHole(), let idx = order.firstIndex(of: last), idx < order.count - 1 {
@@ -1695,55 +1636,6 @@ class MatchManager: ObservableObject {
         return startHole
     }
 
-    func scorecardSnapshot() -> [String: Any] {
-        let holesList = playOrder().map { h -> [String: Any] in
-            let hole = getHole(h)
-            let scores = players.map { p -> [String: Any] in
-                let entry = p.scores[h]
-                return [
-                    "alias": p.alias,
-                    "gross": entry?.gross ?? NSNull(),
-                    "putts": entry?.putts ?? NSNull()
-                ]
-            }
-            return [
-                "hole": h,
-                "par": hole?.par ?? 0,
-                "si": hole?.si ?? 0,
-                "segment": segmentForHole(h),
-                "complete": isHoleComplete(h),
-                "filled": filledCountForHole(h),
-                "scores": scores
-            ]
-        }
-
-        let lanesList = lanes.map { lane -> [String: Any] in
-            return [
-                "base": lane.base,
-                "opp": lane.opp,
-                "strokes": lane.strokes,
-                "carrier": lane.strokeCarrier ?? NSNull()
-            ]
-        }
-
-        return [
-            "match": [
-                "round_id": roundId,
-                "date": dateString,
-                "course_id": courseId,
-                "start_hole": startHole,
-                "players": players.map { ["alias": $0.alias, "name": $0.name, "strokes_vs_base": $0.strokesVsBase] },
-                "base_team": baseTeamAliases,
-                "lanes": lanesList
-            ],
-            "status": [
-                "last_complete_hole": lastCompleteHole() as Any,
-                "first_incomplete_hole": firstIncompleteHole() as Any,
-                "missing_players_in_incomplete": firstIncompleteHole() != nil ? missingPlayersForHole(firstIncompleteHole()!) : []
-            ],
-            "holes": holesList
-        ]
-    }
     
     func getScore(hole: Int, player: String) -> Int {
         players.first { $0.alias == player }?.scores[hole]?.gross ?? 0
@@ -1753,35 +1645,6 @@ class MatchManager: ObservableObject {
         players.first { $0.alias == player }?.scores[hole]?.putts ?? 0
     }
     
-    func applyScores(_ entities: ScoreEntities) -> (added: Int, updated: Int) {
-        guard let holeNumber = entities.hoyo,
-              let scores = entities.scores else { return (0, 0) }
-        
-        var added = 0
-        var updated = 0
-        for score in scores {
-            guard let alias = normalizeAlias(score.jugador) else { continue }
-            if let idx = players.firstIndex(where: { $0.alias == alias }) {
-                if players[idx].scores[holeNumber] != nil {
-                    updated += 1
-                } else {
-                    added += 1
-                }
-                players[idx].scores[holeNumber] = (gross: score.gross, putts: score.putts)
-                if let p = score.putts {
-                    if p == 3 {
-                        upsertUnitEvent(hole: holeNumber, alias: alias, code: "3P", units: 0, note: "Tripoteo")
-                    } else if p == 4 {
-                        upsertUnitEvent(hole: holeNumber, alias: alias, code: "4P", units: 0, note: "Cuatripoteo")
-                    }
-                }
-            }
-        }
-        
-        objectWillChange.send()
-        return (added, updated)
-    }
-
     func applyHoleEntry(_ entry: HoleEntryData) {
         let normalized = entry.player_alias.uppercased()
         if let idx = players.firstIndex(where: { $0.alias == normalized || $0.name == normalized }) {
@@ -1797,67 +1660,6 @@ class MatchManager: ObservableObject {
         }
     }
     
-    func exportState() -> [String: Any] {
-        return [
-            "round_id": roundId,
-            "date": dateString,
-            "start_hole": startHole,
-            "course_id": courseId,
-            "course_name": courseName,
-            "yo_alias": yoAlias,
-            "base_team": baseTeamAliases,
-            "players": players.map {
-                ["alias": $0.alias, "name": $0.name]
-            }
-        ]
-    }
-
-    func individualBetSummaryLines() -> [String] {
-        let opps = players.map(\.alias).filter { $0 != yoAlias }
-        if opps.isEmpty { return [] }
-
-        return opps.map { opp in
-            let values = playOrder().map { holeResultVsYo(opponentAlias: opp, hole: $0) }
-            let f9Values = Array(values.prefix(9))
-            let b9Values = Array(values.suffix(9))
-            let f9Vuelta = f9Values.compactMap { $0 }.reduce(0, +)
-            let b9Vuelta = b9Values.compactMap { $0 }.reduce(0, +)
-            let match = f9Vuelta + b9Vuelta
-            let f9Presion = pressureNet(values: f9Values, threshold: 2)
-            let b9Presion = pressureNet(values: b9Values, threshold: 2)
-            let carry = individualCarryResultB9(opponentAlias: opp)
-            return "\(opp): F9 V \(f9Vuelta) P \(signed(f9Presion)) · B9 V \(b9Vuelta) P \(signed(b9Presion)) · Carry \(carry) · Match \(match)"
-        }
-    }
-
-    func oyesIndividualSummaryLines() -> [String] {
-        let par3Holes = playOrder().filter { getHole($0)?.par == 3 }
-        if par3Holes.isEmpty { return [] }
-        let opps = players.map(\.alias).filter { $0 != yoAlias }
-        if opps.isEmpty { return [] }
-        return opps.map { opp in
-            let values = playOrder().map { oyesIndividualResult(hole: $0, opponentAlias: opp) }
-            let f9 = Array(values.prefix(9)).compactMap { $0 }.reduce(0, +)
-            let b9 = Array(values.suffix(9)).compactMap { $0 }.reduce(0, +)
-            let match = f9 + b9
-            return "OYES \(opp): F9 \(signed(f9)) · B9 \(signed(b9)) · Match \(signed(match))"
-        }
-    }
-
-    func oyesPairSummaryLines() -> [String] {
-        if activeLanes.isEmpty { return [] }
-        return activeLanes.prefix(3).compactMap { lane in
-            let values = playOrder().map { oyesPairResult(hole: $0, lane: lane) }
-            let hasAny = values.contains { $0 != nil }
-            if !hasAny { return nil }
-            let f9 = Array(values.prefix(9)).compactMap { $0 }.reduce(0, +)
-            let b9 = Array(values.suffix(9)).compactMap { $0 }.reduce(0, +)
-            let match = f9 + b9
-            let label = "OYESP \(lane.base.joined(separator: "+")) vs \(lane.opp.joined(separator: "+"))"
-            return "\(label): F9 \(signed(f9)) · B9 \(signed(b9)) · Match \(signed(match))"
-        }
-    }
-
     func exactAlias(for value: String) -> String? {
         let v = normalizePlayerKey(value).replacingOccurrences(of: " ", with: "")
         if let exact = players.first(where: { $0.alias == v }) { return exact.alias }
@@ -1879,33 +1681,6 @@ class MatchManager: ObservableObject {
 
     func normalizeAlias(_ value: String) -> String? {
         return resolveAliasDetailed(value).alias
-    }
-
-    func fuzzyCandidates(for text: String, limit: Int = 3) -> [(alias: String, score: Double)] {
-        let normalized = normalizePlayerKey(text).lowercased()
-        let tokens = candidateTokens(from: normalized)
-        if tokens.isEmpty { return [] }
-        var best: [String: Double] = [:]
-        for p in players {
-            let alias = p.alias.lowercased()
-            let nameKey = normalizePlayerKey(p.name).lowercased()
-            var bestScore = 0.0
-            for token in tokens {
-                let scoreAlias = similarity(token, alias)
-                let scoreName = similarity(token, nameKey)
-                let score = max(scoreAlias, scoreName)
-                if score > bestScore {
-                    bestScore = score
-                }
-            }
-            best[p.alias] = bestScore
-        }
-        let sorted = best
-            .filter { $0.value > 0.65 }
-            .sorted { $0.value > $1.value }
-            .prefix(limit)
-            .map { (alias: $0.key, score: $0.value) }
-        return Array(sorted)
     }
 
     func normalizePlayerKey(_ value: String) -> String {
@@ -2124,15 +1899,6 @@ class MatchManager: ObservableObject {
         saveBetConfig()
     }
 
-    func setLaneCarrierForAlias(_ alias: String) {
-        for i in lanes.indices {
-            if lanes[i].base.contains(alias) || lanes[i].opp.contains(alias) {
-                lanes[i].strokeCarrier = alias
-            }
-        }
-        objectWillChange.send()
-    }
-
     func setLaneCarrierForMatch(base: [String], opp: [String], carrier: String) {
         let baseSet = Set(base)
         let oppSet = Set(opp)
@@ -2349,17 +2115,6 @@ class MatchManager: ObservableObject {
             return (receiverIsYo ? opponentAlias : yoAlias, -adjusted)
         }
         return (nil, 0)
-    }
-
-    // Stroke efectivo de Ajuste 50 para UN jugador en UN hoyo de B9 — repartido por Stroke
-    // Index pero solo entre los 9 hoyos de B9 (ver distributedStrokesWithinHoles).
-    func individualAdjust50ExtraStroke(opponentAlias: String, alias: String, hole: Int) -> Double {
-        guard isIndividualAdjust50Active(opponentAlias: opponentAlias),
-              segmentForHole(hole) == "B9" else { return 0 }
-        let profile = individualAdjust50Profile(opponentAlias: opponentAlias)
-        guard profile.receiver == alias, profile.amount > 0.001 else { return 0 }
-        let b9 = Array(playOrder().suffix(9))
-        return distributedStrokesWithinHoles(total: profile.amount, hole: hole, holes: b9)
     }
 
     private func fmtStroke(_ v: Double) -> String {
@@ -2623,13 +2378,6 @@ class MatchManager: ObservableObject {
         return otherSide.count > 1 ? otherSide : []
     }
 
-    func setPairAdjust50FlipReceiver(laneId: UUID, alias: String) {
-        guard pairAdjust50FlipCandidates(laneId: laneId).contains(alias) else { return }
-        pairAdjust50FlipReceiverByLane[laneId] = alias
-        objectWillChange.send()
-        saveBetConfig()
-    }
-
     func pairAdjust50Profile(laneId: UUID) -> (receiver: String?, amount: Double) {
         guard let lane = lanes.first(where: { $0.id == laneId }),
               let raw = pairAdjust50RawProfile(laneId: laneId) else { return (nil, 0) }
@@ -2642,15 +2390,6 @@ class MatchManager: ObservableObject {
             return (chosen, -raw.adjusted)
         }
         return (nil, 0)
-    }
-
-    func pairAdjust50ExtraStroke(laneId: UUID, alias: String, hole: Int) -> Double {
-        guard isPairAdjust50Active(laneId: laneId),
-              segmentForHole(hole) == "B9" else { return 0 }
-        let profile = pairAdjust50Profile(laneId: laneId)
-        guard profile.receiver == alias, profile.amount > 0.001 else { return 0 }
-        let b9 = Array(playOrder().suffix(9))
-        return distributedStrokesWithinHoles(total: profile.amount, hole: hole, holes: b9)
     }
 
     // Misma línea de resumen que individualStrokeSummaryLine, para pareja — usa el carrier
@@ -2736,18 +2475,6 @@ class MatchManager: ObservableObject {
               let requester = pairCarryRequesterByLane[laneId] else { return 0 }
         let startHole = pairCarryStartHoleByLane[laneId] ?? firstBackNineHole()
         return pairCarryComputedB9(lane: lane, requesterAlias: requester, startHole: startHole)
-    }
-
-    // Mismo resultado que pairCarryResultB9, hoyo por hoyo — ver individualCarryResultSeries.
-    func pairCarryResultSeries(laneId: UUID) -> [Int] {
-        guard let lane = lanes.first(where: { $0.id == laneId }),
-              isPairCarryActive(laneId: laneId),
-              let requester = pairCarryRequesterByLane[laneId] else { return [] }
-        let startHole = pairCarryStartHoleByLane[laneId] ?? firstBackNineHole()
-        let order = playOrder()
-        let b9 = Array(order.suffix(9))
-        guard let startIdx = b9.firstIndex(of: startHole) else { return [] }
-        return Array(b9[startIdx...]).compactMap { pairResult(hole: $0, lane: lane, carryRequesterAlias: requester) }
     }
 
     // Ver individualCarryDivergesAtHole — mismo criterio para pareja.
@@ -3113,33 +2840,12 @@ class MatchManager: ObservableObject {
         Int((lanes.first(where: { $0.id == laneId })?.strokes ?? 0).rounded())
     }
 
-    func pairCarryMoneyB9(laneId: UUID) -> Int {
-        guard isPairCarryActive(laneId: laneId),
-              let lane = lanes.first(where: { $0.id == laneId }),
-              let requester = pairCarryRequesterByLane[laneId] else { return 0 }
-        let pres = pressureNet(values: pairCarryValuesB9(lane: lane, requester: requester), threshold: 3)
-        return signedUnit(pairCarryResultB9(laneId: laneId)) * vueltaValue + pres * presionValue
-    }
-
     // Resultado de la apuesta Carry en B9 (solo si está activa).
     func individualCarryResultB9(opponentAlias: String) -> Int {
         guard isIndividualCarryActive(opponentAlias: opponentAlias),
               let carryAlias = individualCarryRequesterByOpponent[opponentAlias] else { return 0 }
         let startHole = individualCarryStartHoleByOpponent[opponentAlias] ?? firstBackNineHole()
         return individualCarryComputedB9(opponentAlias: opponentAlias, requesterAlias: carryAlias, startHole: startHole)
-    }
-
-    // Mismo resultado que individualCarryResultB9, pero hoyo por hoyo en vez de colapsado en un
-    // solo número — mismo criterio que Presión (nunca un neto colapsado, CAMBIOS_CADDIE_v2.md
-    // #5), para poder auditar de qué hoyos sale el total en una discusión.
-    func individualCarryResultSeries(opponentAlias: String) -> [Int] {
-        guard isIndividualCarryActive(opponentAlias: opponentAlias),
-              let carryAlias = individualCarryRequesterByOpponent[opponentAlias] else { return [] }
-        let startHole = individualCarryStartHoleByOpponent[opponentAlias] ?? firstBackNineHole()
-        let order = playOrder()
-        let b9 = Array(order.suffix(9))
-        guard let startIdx = b9.firstIndex(of: startHole) else { return [] }
-        return Array(b9[startIdx...]).compactMap { holeResultVsYo(opponentAlias: opponentAlias, hole: $0, carryAlias: carryAlias) }
     }
 
     // ¿El Carry realmente cambia quién gana ESTE hoyo, comparado con el resultado sin Carry?
@@ -3159,14 +2865,6 @@ class MatchManager: ObservableObject {
     func individualCarryComputedB9(opponentAlias: String) -> Int {
         guard let requester = individualCarryEligibleRequester(opponentAlias: opponentAlias) else { return 0 }
         return individualCarryComputedB9(opponentAlias: opponentAlias, requesterAlias: requester, startHole: firstBackNineHole())
-    }
-
-    func individualCarryMoneyB9(opponentAlias: String) -> Int {
-        guard isIndividualCarryActive(opponentAlias: opponentAlias),
-              let requester = individualCarryRequesterByOpponent[opponentAlias] else { return 0 }
-        let ov = betValues(forOpponent: opponentAlias)
-        let pres = pressureNet(values: individualCarryValuesB9(opponentAlias: opponentAlias, requester: requester), threshold: 2)
-        return signedUnit(individualCarryResultB9(opponentAlias: opponentAlias)) * ov.vueltaValue + pres * ov.presionValue
     }
 
     private func f9VueltaVsOpponent(opponentAlias: String) -> Int {
@@ -3308,23 +3006,6 @@ class MatchManager: ObservableObject {
 
     private func signed(_ value: Int) -> String {
         value > 0 ? "+\(value)" : "\(value)"
-    }
-
-    func pairBetSummaryLines() -> [String] {
-        if activeLanes.isEmpty { return [] }
-        return activeLanes.prefix(3).map { lane in
-            let values = playOrder().map { pairResult(hole: $0, lane: lane) }
-            let f9Values = Array(values.prefix(9))
-            let b9Values = Array(values.suffix(9))
-            let f9Vuelta = f9Values.compactMap { $0 }.reduce(0, +)
-            let b9Vuelta = b9Values.compactMap { $0 }.reduce(0, +)
-            let match = f9Vuelta + b9Vuelta
-            let f9Presion = pressureNet(values: f9Values, threshold: 3)
-            let b9Presion = pressureNet(values: b9Values, threshold: 3)
-            let label = "\(lane.base.joined(separator: "+")) vs \(lane.opp.joined(separator: "+"))"
-            let carry = pairCarryResultB9(laneId: lane.id)
-            return "\(label): F9 V \(f9Vuelta) P \(signed(f9Presion)) · B9 V \(b9Vuelta) P \(signed(b9Presion)) · Carry \(carry) · Match \(match)"
-        }
     }
 
     func individualZoomRows(opponentAlias: String, segmentOverride: String? = nil) -> [IndividualZoomRow] {
@@ -3469,36 +3150,6 @@ class MatchManager: ObservableObject {
             )
         }
         return rows
-    }
-
-    func availableZoomSegments() -> [String] {
-        guard let maxHole = lastCompleteHole() else { return [] }
-        let order = playOrder()
-        guard let maxIdx = order.firstIndex(of: maxHole) else { return [] }
-        if maxIdx >= 9 {
-            return ["F9", "B9"]
-        }
-        return ["F9"]
-    }
-
-    func lastHoleForZoom(segment: String) -> Int? {
-        zoomHolesForCurrentRound(segmentOverride: segment).last
-    }
-
-    func puttsSplit(alias: String, uptoHole: Int) -> (f9: Int, b9: Int, total: Int) {
-        let order = playOrder()
-        guard let maxIdx = order.firstIndex(of: uptoHole) else { return (0, 0, 0) }
-        var f9 = 0
-        var b9 = 0
-        for (idx, h) in order.enumerated() where idx <= maxIdx {
-            let p = getPutts(hole: h, player: alias)
-            if idx < 9 {
-                f9 += p
-            } else {
-                b9 += p
-            }
-        }
-        return (f9, b9, f9 + b9)
     }
 
     private func pairResult(hole: Int, lane: LaneModel, carryRequesterAlias: String? = nil) -> Int? {
@@ -3964,22 +3615,6 @@ class MatchManager: ObservableObject {
         return count
     }
 
-    func unitBadges(alias: String, hole: Int) -> [String] {
-        let manual = unitEventsByHole[hole]?.filter { $0.alias == alias } ?? []
-        let calculated = calculatedUnitEventsForHole(hole).filter { $0.alias == alias }
-        var badges: [String] = []
-        for event in manual + calculated {
-            switch event.code {
-            case "SANDY_PAR": badges.append("S")
-            case "UP_DOWN":   badges.append("↕")
-            case "CHIP_IN":   badges.append("◎")
-            case "HIO":       badges.append("1○")
-            case "ALB":       badges.append("A")
-            default: break
-            }
-        }
-        return badges
-    }
 }
 
 #if DEBUG

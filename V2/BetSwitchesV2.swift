@@ -23,12 +23,6 @@ extension MatchBetSwitches {
     /// Refresh de B9 en Resultados, y solo si la plantilla los ofrece.
     static let chipItems = items.filter { $0.label != "Carry" && $0.label != "Ajuste 50" }
 
-    /// "Vuelta · Presión · Match" — lo que está encendido.
-    var onText: String {
-        let on = Self.items.filter { self[keyPath: $0.keyPath] }.map(\.label)
-        return on.isEmpty ? "ninguna" : on.joined(separator: " · ")
-    }
-
     /// Lo apagado, para avisarlo ("sin Oyes").
     var offLabels: [String] { Self.items.filter { !self[keyPath: $0.keyPath] }.map(\.label) }
 }
