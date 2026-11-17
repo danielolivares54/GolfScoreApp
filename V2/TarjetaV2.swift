@@ -36,14 +36,8 @@ struct TarjetaV2: View {
         }
     }
 
-    /// Celdas incompletas según `HoleAudit` (falta el score, o los putts de quien los lleva): hoyo → jugadores.
-    private func incompleteCells() -> [Int: Set<String>] {
-        var out: [Int: Set<String>] = [:]
-        for status in HoleAudit.playedHoles(manager: matchManager) where status.hasWarning {
-            out[status.hole] = Set(status.missingScores + status.missingPutts)
-        }
-        return out
-    }
+    /// Celdas incompletas según `HoleAudit` (compartido con el hoyo por hoyo).
+    private func incompleteCells() -> [Int: Set<String>] { matchManager.incompleteCellsV2() }
 
     private var players: [PlayerModel] { matchManager.players }
 

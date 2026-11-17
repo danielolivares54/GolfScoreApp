@@ -170,6 +170,10 @@ struct MatchZoomView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var segment: String
     @State private var tableWidth: CGFloat = 0
+    /// Golpe tocado: abre la misma hoja de corrección de la Tarjeta (score, putts, oye, unidades) sin salir del detalle.
+    @State private var correction: CorrectionTargetV2?
+    /// Celdas incompletas (punto naranja), como en la Tarjeta; se recalcula al abrir y al cerrar la corrección.
+    @State private var gaps: [Int: Set<String>] = [:]
 
     // Permite abrir el Zoom ya posicionado en F9 o B9 (ej. al tocar ese segmento en matchCard)
     // en vez de arrancar siempre en F9.
@@ -264,7 +268,11 @@ struct MatchZoomView: View {
                             Text("B9").tag("B9")
                         }
                         .pickerStyle(.segmented)
-                        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
+                        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 4)
+                        Text("Toca un golpe para corregirlo")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(.cMuted)
+                            .padding(.bottom, 8)
 
                         ScrollView {
                             VStack(spacing: 0) {
@@ -288,6 +296,11 @@ struct MatchZoomView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Cerrar") { dismiss() } } }
         }
+        .sheet(item: $correction) { target in
+            CorrectionSheetV2(target: target, matchManager: matchManager).presentationDetents([.large])
+        }
+        .onAppear { gaps = matchManager.incompleteCellsV2() }
+        .onChange(of: correction?.id) { _, _ in gaps = matchManager.incompleteCellsV2() }
     }
 
     // MARK: Tabla individual — se listan los 9 hoyos del segmento, jugados o no.
@@ -416,7 +429,25 @@ struct MatchZoomView: View {
     // Si este jugador tuvo evento(s) de unidad ese hoyo (Oyes, Birdie, Sandy…), el número bruto
     // se encierra en un círculo — igual que en una tarjeta de golf en papel (birdie = 1 círculo,
     // eagle/doble evento = 2 círculos concéntricos) — en vez de un símbolo aparte.
+    /// Un golpe, tocable: abre la corrección de ese jugador en ese hoyo. Con punto naranja si le falta algo (score o putts).
     private func playerScoreCell(alias: String, hole: Int, gross: Int, net: Double, strokes: Double, carryExtra: Double = 0, carryDiverges: Bool = false, isMySide: Bool, color: Color, width: CGFloat) -> some View {
+        Button {
+            correction = matchManager.correctionTargetV2(hole: hole, alias: alias)
+        } label: {
+            scoreCellContent(alias: alias, hole: hole, gross: gross, net: net, strokes: strokes, carryExtra: carryExtra, carryDiverges: carryDiverges, isMySide: isMySide, color: color, width: width)
+                .frame(minHeight: 44)
+                .overlay(alignment: .topLeading) {   // pegado al golpe, para que no parezca de la columna de al lado
+                    if gaps[hole]?.contains(alias) == true {
+                        Circle().fill(Color(red: 0.706, green: 0.325, blue: 0.035)).frame(width: 9, height: 9).offset(x: -2, y: 1)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Corregir el hoyo \(hole) de \(alias)")
+    }
+
+    private func scoreCellContent(alias: String, hole: Int, gross: Int, net: Double, strokes: Double, carryExtra: Double = 0, carryDiverges: Bool = false, isMySide: Bool, color: Color, width: CGFloat) -> some View {
         let hasStroke = strokes > 0.001
         let hasCarry = carryExtra > 0.001
         let sideColor: Color = isMySide ? .cFairwayL : .cBrick

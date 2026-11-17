@@ -53,7 +53,7 @@ struct MatchDetailV2: View {
                             if matchManager.currentSegmentV2 == "B9", options.any { refreshBlock(refresh, options: options) }
                             conceptsCard(resumen)
                             totalCard(resumen)
-                            linksBlock(resumen, refresh: refresh)
+                            linksBlock()
                         } else {
                             Text("Este match ya no existe en la ronda.")
                                 .font(.v2Body).foregroundStyle(CSV2.secondary).padding(CSV2.s3)
@@ -106,44 +106,36 @@ struct MatchDetailV2: View {
             if let rivals = row.rivalsText {
                 Text(rivals).font(.v2Body).foregroundStyle(CSV2.secondary)
             }
-            if let bet = row.betText { Text(bet).font(.v2Body).foregroundStyle(CSV2.ink) }
-            // Apuestas activas de este match: un toque apaga o prende (por ejemplo Oyes).
-            Text("Apuestas activas").capsStyleV2().padding(.top, 4)
-            BetSwitchChipsV2(matchManager: matchManager, target: target)
+            // La apuesta ya la define el tag de arriba (se edita con él: valores y qué cuenta, incluido Oyes).
             if let price = row.f9CarryPrice {
                 Text("F9 en cero · salió Carry · B9 y Match se pagan a $\(price) por unidad (vuelta + presión + match)")
                     .font(.v2Label).foregroundStyle(CSV2.unitFg)
             }
-            Text(conditions(resumen)).font(.v2Label).foregroundStyle(CSV2.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// v1: "Strokes 8 · Carry activo · Doble B9".
-    private func conditions(_ resumen: MatchResumen) -> String {
-        var parts = ["Strokes \(resumen.strokes)"]
-        if resumen.carryActivo { parts.append("Carry activo") }
-        if resumen.dobleB9 { parts.append("Doble B9") }
-        return parts.joined(separator: " · ")
     }
 
     // MARK: Strokes (en palabras + la línea de la v1)
 
     private func strokesBlock(_ resumen: MatchResumen) -> some View {
         CardV2 {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text("Strokes").capsStyleV2()
                 if let receiver = row.strokesReceiver {
-                    StrokeTextV2(receiver: receiver, amount: row.strokesAmount)
-                        .font(.v2Body)
+                    VStack(alignment: .leading, spacing: 8) {
+                        StrokeTextV2(receiver: receiver, amount: row.strokesAmount)
+                            .font(.v2Body)
+                        // El reparto va alineado con el texto de la línea de arriba (después del punto: 9 + 6 pt).
+                        if let line = matchManager.strokesSummaryV2(for: target) {
+                            Text(line)
+                                .font(.system(.subheadline, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(CSV2.stroke)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.leading, 15)
+                        }
+                    }
                 } else {
                     Text("sin strokes").font(.v2Body).foregroundStyle(CSV2.secondary)
-                }
-                if let line = matchManager.strokesSummaryV2(for: target) {
-                    Text(line)
-                        .font(.system(.subheadline, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(CSV2.stroke)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -270,12 +262,6 @@ struct MatchDetailV2: View {
                         Text(line).font(.system(.subheadline)).foregroundStyle(CSV2.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Button { showBetEdit = true } label: {
-                        Label("Editar valor y qué cuenta", systemImage: "slider.horizontal.3")
-                            .font(.system(.callout, weight: .semibold)).foregroundStyle(CSV2.green)
-                            .frame(minHeight: CSV2.minTap, alignment: .leading)
-                    }
-                    .buttonStyle(.plain)
                     if let link = zoomLink(for: fila) {
                         Button(action: link.action) {
                             Label(link.title, systemImage: "arrow.up.left.and.arrow.down.right")
@@ -308,14 +294,12 @@ struct MatchDetailV2: View {
         return CSV2.secondary
     }
 
-    /// Mismos destinos que la v1: F9/B9/Match → hoyo por hoyo; Carry → tarjeta Carry; Unidades → log.
+    /// Carry → tarjeta Carry; Unidades → log de unidades. El hoyo por hoyo tiene su propio botón al final.
     private func zoomLink(for fila: ConceptoMatch) -> (title: String, action: () -> Void)? {
         let name = fila.nombre.replacingOccurrences(of: " ×2", with: "")
         if name.hasPrefix("Carry") { return ("Ver tarjeta Carry B9 vs B9", { showCarryCard = true }) }
         if name.hasPrefix("Unidades") { return ("Ver unidades", { unitLogSegment = "ALL" }) }
-        if name.hasPrefix("Ajuste") { return nil }
-        let segment = name.hasPrefix("F9") ? "F9" : (name.hasPrefix("Match") ? matchManager.currentSegmentV2 : "B9")
-        return ("Ver \(name) hoyo por hoyo", { zoomSegment = segment })
+        return nil   // F9, B9, Match y Ajuste 50: el hoyo por hoyo es un solo botón, abajo
     }
 
     // MARK: Total
@@ -340,13 +324,9 @@ struct MatchDetailV2: View {
 
     // MARK: Enlaces a las pantallas de la v1
 
-    private func linksBlock(_ resumen: MatchResumen, refresh: MatchManager.RefreshStateV2) -> some View {
-        VStack(spacing: 10) {
-            linkButton("Ver hoyo a hoyo", systemImage: "list.number") { zoomSegment = matchManager.currentSegmentV2 }
-            if refresh.carryActive {
-                linkButton("Ver tarjeta Carry", systemImage: "rectangle.on.rectangle") { showCarryCard = true }
-            }
-        }
+    private func linksBlock() -> some View {
+        // Un solo acceso al hoyo por hoyo (F9 | B9 dentro): ahí se ve el porqué de cada hoyo y se corrige tocando un golpe.
+        linkButton("Hoyo por hoyo · ver y corregir", systemImage: "list.number") { zoomSegment = matchManager.currentSegmentV2 }
     }
 
     private func linkButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {

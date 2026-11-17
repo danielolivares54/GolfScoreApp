@@ -369,3 +369,25 @@ extension MatchManager {
         return "Al hoyo \(last) · \(currentSegmentV2) en juego"
     }
 }
+
+// MARK: - Corregir tocando un golpe (hoyo por hoyo y Tarjeta)
+
+extension MatchManager {
+    /// Celdas incompletas según `HoleAudit` (falta el score, o los putts de quien los lleva): hoyo → jugadores.
+    func incompleteCellsV2() -> [Int: Set<String>] {
+        var out: [Int: Set<String>] = [:]
+        for status in HoleAudit.playedHoles(manager: self) where status.hasWarning {
+            out[status.hole] = Set(status.missingScores + status.missingPutts)
+        }
+        return out
+    }
+
+    /// Lo que abre la hoja de corrección al tocar el golpe de un jugador en un hoyo: lo anotado, o el par y 2 putts si falta.
+    func correctionTargetV2(hole: Int, alias: String) -> CorrectionTargetV2? {
+        guard let player = players.first(where: { $0.alias == alias }) else { return nil }
+        let par = getHole(hole)?.par ?? 4
+        let score = getScore(hole: hole, player: alias), putts = getPutts(hole: hole, player: alias)
+        return CorrectionTargetV2(hole: hole, par: par, alias: alias, playerName: player.name,
+                                  score: score > 0 ? score : par, putts: putts > 0 ? putts : 2)
+    }
+}
