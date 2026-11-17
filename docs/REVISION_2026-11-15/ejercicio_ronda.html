@@ -1,0 +1,398 @@
+<title>Caddie Score · Ejercicio de ronda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: guion a la izquierda, reloj y iPhone a la derecha; un paso a la vez. Paleta = CSV2 de la app. */
+:root{
+  --bg:#F7F3EA; --surface:#FFFFFF; --ink:#1A1A17; --sec:#5E584C; --line:#E4DCCB;
+  --green:#157A3B; --red:#B3261E; --stroke:#1F4E9C; --unitBg:#F3E2B3; --unitFg:#6E4600;
+  --dev:#1A1A17; --soft:#ECE5D6;
+  --ui:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --disp:-apple-system,"SF Pro Display",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14130F; --surface:#1E1C17; --ink:#F1ECE0; --sec:#B5AD9C; --line:#36322A;
+  --green:#3FAE67; --red:#E5685F; --stroke:#7EA6EC; --unitBg:#4A3B14; --unitFg:#F3D58A; --dev:#3A372F; --soft:#2A2720; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14130F; --surface:#1E1C17; --ink:#F1ECE0; --sec:#B5AD9C; --line:#36322A;
+  --green:#3FAE67; --red:#E5685F; --stroke:#7EA6EC; --unitBg:#4A3B14; --unitFg:#F3D58A; --dev:#3A372F; --soft:#2A2720; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+h1{font:700 30px/1.15 var(--disp);margin:0;text-wrap:balance}
+.caps{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sec);font-weight:600}
+.lede{color:var(--sec);margin:6px 0 0;max-width:72ch}
+.ctx{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ctx span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px}
+/* progreso */
+.prog{display:flex;gap:6px;flex-wrap:wrap}
+.prog button{font:600 12px var(--ui);border:1px solid var(--line);background:var(--surface);color:var(--sec);border-radius:999px;padding:5px 11px;cursor:pointer}
+.prog button.on{background:var(--green);border-color:var(--green);color:#fff}
+.prog button.done{color:var(--green)}
+.prog button:focus-visible,.nav button:focus-visible{outline:2px solid var(--stroke);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:1fr}}
+.story{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.story h2{font:700 20px/1.25 var(--disp);margin:0;text-wrap:balance}
+.say{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:16px}
+.say .caps{display:block;margin-bottom:2px}
+.say q{font-style:italic}
+.story p{margin:0}
+.why{border-left:3px solid var(--stroke);padding-left:12px;color:var(--sec);font-size:14px}
+.nav{display:flex;gap:10px;margin-top:4px}
+.nav button{font:700 14px var(--ui);border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.nav button.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.nav button:disabled{opacity:.4;cursor:default}
+.devs{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.lab{font-size:12px;color:var(--sec);text-align:center;margin-top:8px}
+/* reloj */
+.watch{width:184px;height:224px;background:#2A2A2A;border-radius:48px;padding:10px;box-sizing:border-box;position:relative}
+.watch::after{content:"";position:absolute;right:-5px;top:64px;width:6px;height:30px;background:#3A3A3A;border-radius:3px}
+.wsc{background:#000;color:#F2F2F2;border-radius:38px;height:100%;padding:16px 13px 11px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;font-size:10.5px;overflow:hidden}
+.wh{display:flex;justify-content:space-between;align-items:baseline}
+.wh b{font:700 22px/1 var(--disp)} .wh span{color:#A8A8A8;font-size:10px}
+.wst{color:#5FD08A;font-weight:600}
+.wmic{margin:auto auto 0;width:78px;height:78px;border-radius:50%;background:#157A3B;display:grid;place-items:center;position:relative}
+.wmic::before{content:"";width:16px;height:28px;border-radius:9px;background:#fff}
+.wmic.rec{background:#B3261E}
+.wmic.rec::before{width:22px;height:22px;border-radius:4px}
+.wmic.rec::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid rgba(229,104,95,.55);animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{from{transform:scale(.92);opacity:1}to{transform:scale(1.12);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wmic.rec::after{animation:none}}
+.wt{width:100%;border-collapse:collapse;font-size:11px}
+.wt td{padding:2.5px 2px;border-bottom:1px solid #2C2C2E}
+.wt td:first-child{font-weight:700}
+.wt td.n{text-align:right;font-weight:700}
+.wt .dub{color:#E8C25A}.wt .chg{color:#5FD08A}.wt .o{color:#E8C25A;font-size:9.5px}
+.wbtn{margin-top:auto;text-align:center;border-radius:20px;padding:7px 0;font-weight:700;font-size:12px}
+.wok{background:#157A3B;color:#fff}.wcl{background:#2C2C2E}
+.toast{background:#1C3B27;border-radius:12px;padding:6px 8px;display:flex;justify-content:space-between;font-size:10px}
+.toast u{text-decoration:none;color:#5FD08A;font-weight:700}
+.heard{color:#A8A8A8;font-size:10px;line-height:1.35}
+.conn{display:flex;align-items:center;gap:4px;font-size:9px;color:#5FD08A;font-weight:600;margin:-6px 0 0 18px}
+.conn .cd{width:6px;height:6px;border-radius:50%;background:#5FD08A}
+.conn.off{color:#E8C25A;margin-left:8px}.conn.off .cd{background:#E8C25A}
+.live{background:#1C1C1E;border-radius:10px;padding:6px 7px;font-size:10px;line-height:1.3;color:#F2F2F2}
+.qbox{background:#3A2F10;color:#F3D58A;border-radius:10px;padding:6px 7px;font-size:9.5px;line-height:1.3;margin-top:auto}
+.wtag{background:#157A3B;color:#fff;border-radius:8px;padding:2px 7px;font-weight:700;font-size:10px;align-self:flex-start}
+.wx{font-size:9.5px;color:#E8C25A;font-weight:600}
+.ack{display:flex;flex-direction:column;gap:3px;background:#1C3B27;border-radius:12px;padding:7px 8px}
+.ack b{color:#5FD08A;font-size:11.5px}.ack span{font-size:9.5px;color:#E6E6E6}
+.wt .neg{color:#FF8A80}.wt tr.pair td{font-size:9.5px;color:#C8C8C8}
+.wmic.sm{width:54px;height:54px}
+.offban{margin:6px 10px 0;background:#F3E2B3;color:#6E4600;border-radius:9px;padding:6px 8px;font-size:9.5px;font-weight:600}
+/* iPhone */
+.phone{width:258px;height:530px;background:var(--dev);border-radius:40px;padding:9px;box-sizing:border-box}
+.scr{background:#F7F3EA;color:#1A1A17;border-radius:32px;height:100%;overflow:hidden;display:flex;flex-direction:column;font-size:11px;position:relative}
+.sb{height:22px;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 12px 6px;font-size:10px;color:#5E584C}
+.more{border:1px solid #E4DCCB;border-radius:8px;padding:2px 7px;background:#fff;font-weight:700;color:#1A1A17}
+.hole{margin:0 10px;background:#157A3B;color:#fff;border-radius:12px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center}
+.hole .n{font:800 26px/1 var(--disp)} .hole small{opacity:.88;font-size:9px;letter-spacing:.05em}
+.strip{display:flex;gap:4px;margin:6px 10px}
+.strip span{flex:1;background:#fff;border:1px solid #E4DCCB;border-radius:7px;text-align:center;padding:3px 0;font-size:9.5px;font-weight:600}
+.up{color:#157A3B}.dn{color:#B3261E}
+.rows{margin:2px 10px;background:#fff;border:1px solid #E4DCCB;border-radius:12px;display:flex;flex-direction:column}
+.row{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #EFE8DA}
+.row:last-child{border-bottom:0}
+.who b{font-size:12.5px;display:block}.who i{font-style:normal;font-size:8.5px;color:#5E584C}
+.who i.s{color:#1F4E9C}
+.step{display:flex;align-items:center;gap:6px}
+.sq{width:22px;height:22px;border-radius:7px;border:1px solid #E4DCCB;display:grid;place-items:center;font-weight:700;color:#5E584C}
+.mk{width:24px;height:24px;display:grid;place-items:center;font:700 14px/1 var(--disp);box-sizing:border-box}
+.mk.e{color:#B5AD9C}
+.mk.b1{color:#157A3B}
+.mk.b2{color:#157A3B;font-weight:900}
+.mk.o1{color:#B3261E}
+.mk.o2{color:#B3261E;font-weight:900}
+.oy{margin:6px 10px 0;background:#fff;border:1px solid #E4DCCB;border-radius:10px;padding:6px 8px;font-size:9.5px}
+.oy span{display:inline-block;background:#F3E2B3;color:#6E4600;border-radius:6px;padding:1px 6px;margin:2px 3px 0 0;font-weight:700}
+.add{margin:6px 10px 0;text-align:center;border:1px dashed #9A6B00;color:#6E4600;background:#F3E2B3;border-radius:8px;padding:5px 0;font-weight:600;font-size:10px}
+.ban{margin:6px 10px 0;background:#E3F1E7;color:#0E5A2B;border-radius:9px;padding:6px 8px;display:flex;justify-content:space-between;font-size:10px;font-weight:600}
+.grow{flex:1}
+.bar{display:flex;justify-content:space-around;align-items:center;padding:8px 12px 14px;background:#fff;border-top:1px solid #E4DCCB;flex:none}
+.bar .t{display:flex;flex-direction:column;align-items:center;font-size:9px;color:#5E584C;gap:2px}
+.bar .t.on{color:#157A3B;font-weight:700}
+.ic{width:18px;height:14px;border:1.5px solid currentColor;border-radius:3px}
+.mic{width:46px;height:46px;border-radius:50%;background:#157A3B;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:6px}
+.upill{display:inline-block;background:#F3E2B3;color:#6E4600;border-radius:5px;padding:0 5px;font-size:8.5px;font-weight:700;margin-left:4px}
+.upill.auto{background:#EFE8DA;color:#5E584C}
+.detail{margin:4px 10px;background:#fff;border:1px solid #E4DCCB;border-radius:12px}
+.detail .mrow .v{min-width:44px}
+.chips{font-size:9.5px;color:#1A1A17;font-weight:600}
+.totrow{background:#1A1A17;color:#fff;border-radius:0 0 12px 12px}
+.totrow i{color:#CFC6B3!important}
+.mic::before{content:"";width:12px;height:20px;border-radius:7px;background:#fff}
+.mic.rec{background:#B3261E}.mic.rec::before{width:16px;height:16px;border-radius:3px}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.14);padding:10px 12px 14px;display:flex;flex-direction:column;gap:7px}
+.grab{width:34px;height:4px;border-radius:2px;background:#D8D0BF;margin:0 auto}
+.sheet .hd{display:flex;justify-content:space-between;font-weight:700;font-size:12px}
+.quote{background:#F7F3EA;border-radius:9px;padding:7px 8px;font-style:italic;color:#5E584C;font-size:10px}
+.pt{width:100%;border-collapse:collapse}
+.pt td{padding:4px 2px;border-bottom:1px solid #F1EBDF;font-size:11px}
+.pt td.n{text-align:right;font-weight:700}
+.pt .dub{background:#F3E2B3;color:#6E4600}
+.pt .chg{color:#157A3B}
+.btn{background:#157A3B;color:#fff;text-align:center;border-radius:9px;padding:7px 0;font-weight:700;margin-top:auto}
+.seg{display:flex;margin:4px 10px;background:#ECE5D6;border-radius:8px;padding:2px}
+.seg span{flex:1;text-align:center;padding:3px 0;border-radius:6px;font-size:9.5px;color:#5E584C}
+.seg span.on{background:#fff;color:#1A1A17;font-weight:700}
+table.card{margin:4px 10px;border-collapse:collapse;width:calc(100% - 20px);background:#fff;font-size:10px}
+.card th{font-size:8.5px;color:#5E584C;font-weight:600;padding:3px 0;border-bottom:1px solid #E4DCCB}
+.card td{text-align:center;padding:2px 0;border-bottom:1px solid #F1EBDF}
+.card td .mk{width:20px;height:20px;font-size:11px;margin:0 auto}
+.card tr.cur td{background:#E3F1E7}
+.card .ud{color:#9A6B00;font-size:8px;vertical-align:sub}
+.card .sd{color:#1F4E9C;font-size:8px;vertical-align:super}
+.tot{margin:6px 10px;background:#fff;border:1px solid #E4DCCB;border-radius:12px;padding:9px 10px}
+.tot .m{font:600 15px/1.2 var(--disp)}
+.list{margin:2px 10px;border:1px solid #E4DCCB;border-radius:12px;background:#fff}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:1px solid #F1EBDF}
+.mrow:last-child{border-bottom:0}
+.mrow b{font-size:12px}.mrow i{font-style:normal;font-size:9px;color:#5E584C;display:block}
+.mrow .v{font-weight:700;font-size:11px;text-align:right}
+.foot{font-size:12.5px;color:var(--sec);max-width:80ch}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="caps">Ejercicio · propuesta de navegación · ronda demo de la app</div>
+  <h1>Hoyos 12 a 14 en el CGM, desde el reloj y el iPhone</h1>
+  <p class="lede">Ya van 11 hoyos. Daniel juega con el reloj y deja el iPhone en el carrito. Cada paso muestra lo que hace, lo que dice y lo que ve en cada pantalla con la navegación propuesta.</p>
+  <div class="ctx"><span>CGM · Blancas · sale H1</span><span>DAN · FER · ROB · RIC · ANS</span><span>ROB le da 8 a DAN</span><span>Pareja DAN+FER vs RIC+ANS</span></div>
+</header>
+
+<div class="prog" id="prog" role="tablist" aria-label="Pasos del ejercicio"></div>
+
+<div class="main">
+  <div class="story" aria-live="polite">
+    <div class="caps" id="sNum"></div>
+    <h2 id="sTitle"></h2>
+    <div class="say" id="sSay"></div>
+    <p id="sText"></p>
+    <p class="why" id="sWhy"></p>
+    <div class="nav"><button id="prev" type="button">Anterior</button><button id="next" type="button" class="pri">Siguiente</button></div>
+  </div>
+  <div class="devs">
+    <div><div class="watch"><div class="wsc" id="watch"></div></div><div class="lab">Apple Watch · 46 mm</div></div>
+    <div><div class="phone"><div class="scr" id="phone"></div></div><div class="lab">iPhone</div></div>
+  </div>
+</div>
+
+<p class="foot">Golpes, pares, strokes, oyes y el estado contra ROB salen de la ronda demo de la app (<code>loadDemo18</code>). El marcador, el zoom y el dinero salen de lo que calcula hoy la app (<code>resultadoRowsV2</code>, <code>individualZoomRows</code>, <code>matchResumenV2</code>) con esa ronda cortada en el hoyo 14. El dinero por concepto se separó a partir de los valores de la apuesta, y cada fila suma igual que el total de la app. Skins queda pendiente: es una apuesta adicional con su propio control y su propio reporte, fuera de este ejercicio. En el hoyo 13 el error de voz es inventado, para mostrar cómo se corrige, y el “sandy” del paso 9 solo enseña dónde aparece: no está sumado en Resultados.</p>
+</div>
+
+<script>
+const PAR={12:4,13:4,14:3}, YD={12:400,13:365,14:182}, HCP={12:10,13:14,14:16};
+const P=["DAN","FER","ROB","RIC","ANS"];
+const FINAL={12:{DAN:9,FER:5,ROB:9,RIC:7,ANS:8},13:{DAN:6,FER:7,ROB:7,RIC:5,ANS:7},14:{DAN:3,FER:2,ROB:3,RIC:6,ANS:3}};
+const B9={10:{DAN:6,FER:5,ROB:6,RIC:5,ANS:7},11:{DAN:7,FER:6,ROB:7,RIC:7,ANS:7}};
+const PARS={10:4,11:5};
+const robB9={11:"+2",12:"+2",13:"+3",14:"+3"};
+
+function mk(s,par){ if(!s) return '<span class="mk e">–</span>'; const d=s-par; const c=d<=-2?'b2':d===-1?'b1':d===1?'o1':d>=2?'o2':''; return `<span class="mk ${c}">${s}</span>`; }
+
+const H14P={DAN:"2p",FER:"1p",ROB:"2p",RIC:"3p",ANS:"2p"};
+const steps=[
+ {t:"Llegas al tee del 12",say:null,
+  txt:"El reloj abre en el hoyo actual: número, par, yardas y cómo vas con ROB. Arriba, siempre visible, el estado de la conexión: “● iPhone” en verde quiere decir que lo que dictes se interpreta en ese momento.",
+  why:"Sabes de un vistazo si el iPhone te escucha o si el reloj va a guardar y mandar después.",
+  w:{k:"home",h:12,conn:"ok",st:`ROB · F9 +2 · B9 ${robB9[11]}`},
+  p:{k:"hole",h:12,s:{}}},
+ {t:"Tocas el mic y dictas el hoyo",say:"Hoyo doce: yo nueve, Fer cinco, Rob nueve, Ricardo siete, Anselmo ocho.",
+  txt:"Mientras hablas, el reloj escribe lo que va oyendo. Así ves el texto antes de que llegue al iPhone.",
+  why:"Si el texto sale mal, lo detienes y repites sin esperar la propuesta.",
+  w:{k:"rec",h:12,conn:"ok",heard:"hoyo doce yo nueve fer cinco rob nueve ricardo siete anselmo ocho"},
+  p:{k:"hole",h:12,s:{},rec:true}},
+ {t:"Confirmas lo que se va a anotar",say:null,
+  txt:"La propuesta dice arriba qué hoyo se va a escribir (“Se anota en H12”), repite el texto que oyó y muestra la tarjeta con el orden y las columnas del iPhone. Todo salió claro, así que tocas Aceptar.",
+  why:"Nada se anota sin Aceptar. Ves el hoyo, el texto y los números antes de confirmar.",
+  w:{k:"prop",h:12,conn:"ok",heard:"yo nueve fer cinco rob nueve ricardo siete anselmo ocho",rows:P.map(a=>[a,FINAL[12][a]])},
+  p:{k:"voice",h:12,quote:"yo nueve, Fer cinco, Rob nueve, Ricardo siete, Anselmo ocho",rows:P.map(a=>[a,FINAL[12][a]])}},
+ {t:"El iPhone confirma qué hoyo actualizó",say:null,
+  txt:"Llega el acuse del iPhone: “Hoyo 12 actualizado ✓” con lo que se escribió (5 scores) y Deshacer. En el iPhone el 12 ya tiene sus marcas. Contra ROB empatan el hoyo y el B9 sigue en +2.",
+  why:"Es el mismo acuse del contrato del reloj (“applied” · “Hoyo 12 actualizado”), ahora con el detalle de lo que entró.",
+  w:{k:"done",h:12,conn:"ok",msg:"Hoyo 12 actualizado",lines:["5 scores"]},
+  p:{k:"hole",h:12,s:FINAL[12],ban:"Anotado H12 · Deshacer"}},
+ {t:"Hoyo 13: la voz se equivoca",say:"Hoyo trece: yo seis, Rob siete, Fer siete, Ricardo cinco, Anselmo siete.",
+  txt:"El texto que oyó dice “rob seis” y hay duda con Anselmo. La propuesta marca ROB 6 y ANS “7?” en dorado. No aceptas todavía.",
+  why:"Como ves el texto, entiendes por qué salió mal. Lo dudoso se marca en la tarjeta.",
+  w:{k:"prop",h:13,conn:"ok",heard:"yo seis rob seis fer siete ricardo cinco anselmo… siete",rows:[["DAN",6],["FER",7],["ROB",6],["RIC",5],["ANS","7?",'dub']]},
+  p:{k:"voice",h:13,quote:"yo seis, Rob seis, Fer siete, Ricardo cinco, Anselmo ¿siete?",rows:[["DAN",6],["FER",7],["ROB",6],["RIC",5],["ANS","7?",'dub']]}},
+ {t:"Corriges con la goma y aceptas",say:"Rob siete. Anselmo siete.",
+  txt:"Dictas solo lo que está mal. La propuesta cambia a “ROB 6→7” y ANS ya no está en dorado. Aceptas, y llega “Hoyo 13 actualizado ✓ · 1 corrección”.",
+  why:"Corriges dictando sobre la tarjeta que ves, sin navegar a otra hoja.",
+  w:{k:"prop",h:13,conn:"ok",heard:"rob siete anselmo siete",rows:[["DAN",6],["FER",7],["ROB","6→7",'chg'],["RIC",5],["ANS",7]]},
+  p:{k:"voice",h:13,quote:"Rob siete. Anselmo siete.",rows:[["DAN",6],["FER",7],["ROB","6→7",'chg'],["RIC",5],["ANS",7]]}},
+ {t:"Pides el estatus",say:"¿Estatus? (o “¿cómo voy?”)",
+  txt:"Es el V2T de estatus que ya tiene la app. Dice el hoyo y el nueve, y por cada match la vuelta y las presiones abiertas, en el mismo orden siempre. También se pide desde el menú del reloj sin dictar. En voz dice: “Al hoyo 13. Rob 3, 1. Fer menos 2, 0. Ric menos 3, menos 1. Ans 1.”",
+  why:"Solo números, en un orden fijo, para no distraerte. Las parejas aparecen al girar la corona; en voz solo se dicen los individuales.",
+  w:{k:"resp",h:13,conn:"ok"},
+  p:{k:"hole",h:13,s:FINAL[13],ban:"Anotado H13 · Deshacer"}},
+ {t:"Hoyo 14: el iPhone se quedó en el carrito",say:"Hoyo catorce: yo tres, dos putts; Fer dos, un putt; Rob tres; Ricardo seis; Anselmo tres. Oyes: Fer, Rob, yo.",
+  txt:"Caminaste al green del par 3 y el iPhone quedó lejos. Arriba cambia a “Sin iPhone”. El reloj graba igual, muestra el texto y lo guarda en cola: “1 en cola · H14, se manda al reconectar”.",
+  why:"No se pierde nada ni hay que esperar. Siempre sabes si lo que dictaste ya llegó o sigue en el reloj.",
+  w:{k:"queued",h:14,conn:"off",heard:"hoyo catorce yo tres dos putts fer dos un putt rob tres ricardo seis anselmo tres oyes fer rob yo"},
+  p:{k:"hole",h:14,s:{},off:true}},
+ {t:"Vuelve la conexión: confirmas con oyes",say:null,
+  txt:"De regreso en el carrito el reloj manda la cola y llega la propuesta del 14: golpes y putts, los oyes en orden (1º FER, 2º ROB, 3º DAN) y la unidad calculada (birdie de FER, “auto”). Aceptas.",
+  why:"Oyes y unidades van en la misma propuesta, cada uno en su línea, antes de Aceptar.",
+  w:{k:"prop",h:14,conn:"ok",tag:"de la cola",heard:"yo tres dos putts fer dos un putt rob tres ricardo seis anselmo tres oyes fer rob yo",rows:[["DAN",3,'',"2p"],["FER",2,'',"1p"],["ROB",3],["RIC",6],["ANS",3]],oyes:"1º FER · 2º ROB · 3º DAN",units:"FER birdie (auto)"},
+  p:{k:"voice",h:14,quote:"yo tres, dos putts; Fer dos, un putt; Rob tres; Ricardo seis; Anselmo tres. Oyes: Fer, Rob, yo.",rows:P.map(a=>[a,FINAL[14][a]])}},
+ {t:"Hoyo 14 actualizado, con oyes y unidades",say:null,
+  txt:"El acuse dice qué entró en el hoyo: 5 scores y 2 putts, oyes 1º FER, 2º ROB, 3º DAN, y el birdie de FER. En el iPhone las unidades salen como pastilla junto al nombre (gris si las calcula la app, dorada si se dictan, como “yo sandy”).",
+  why:"Un solo mensaje confirma el hoyo completo. Para lo que se captura a mano queda “+ Evento / nota”, arriba de las filas y lejos del mic.",
+  w:{k:"done",h:14,conn:"ok",msg:"Hoyo 14 actualizado",lines:["5 scores · 2 putts","Oyes 1º FER · 2º ROB · 3º DAN","Unidad: FER birdie"]},
+  p:{k:"hole",h:14,s:FINAL[14],oy:["FER 1º","ROB 2º","DAN 3º"],ban:"Anotado H14 · Deshacer",u:{FER:[["BIRD +1","auto"]]},uNote:true}},
+ {t:"En el carrito: revisas la Tarjeta",say:null,
+  txt:"Entre hoyos abres la Tarjeta desde la barra (uno de 3 botones). Ves el B9 de 10 a 14 con el número en color según el par, el punto azul en los hoyos donde recibes stroke de ROB (10 y 11). Si algo no cuadra con la tarjeta de papel, tocas la celda y la corriges ahí mismo.",
+  why:"Una sola puerta para corregir. Contraste y Auditoría pasan a ser un modo de esta misma tabla.",
+  w:{k:"home",h:15,conn:"ok",st:`ROB · F9 +2 · B9 ${robB9[14]}`},
+  p:{k:"tarjeta"}},
+ {t:"Resultados: el marcador después del 14",say:null,
+  txt:"Resultados, el tercer botón, muestra el score de cada match, no el dinero. Arriba se resalta el último hoyo jugado (H14) y que va el B9 con 5 de 9. Cada fila trae el resultado completo: F9 cerrado, B9 en juego (resaltado), Match y unidades, con la vuelta primero y las presiones al lado. ROB: F9 +2 · B9 +3 +1 · Match +5 · unidades 0.",
+  why:"Durante el match importa el marcador. El dinero queda a un toque, en otra vista.",
+  w:{k:"home",h:15,conn:"ok",st:`ROB · F9 +2 · B9 ${robB9[14]}`},
+  p:{k:"res"}},
+ {t:"Zoom: ROB hoyo por hoyo",say:null,
+  txt:"La lupa de la fila de ROB abre el B9 hoyo por hoyo: tu bruto y neto, los de ROB, quién ganó, cómo va la vuelta y cuándo se abrió la presión (en el 11, al ir 2 arriba). En el 14 se resalta el hoyo actual.",
+  why:"Cada match tiene su zoom con el marcador hoyo por hoyo; el dinero no se mezcla aquí.",
+  w:{k:"home",h:15,conn:"ok",st:`ROB · F9 +2 · B9 ${robB9[14]}`},
+  p:{k:"zoom"}},
+ {t:"El dinero, en su propia vista",say:null,
+  txt:"“Ver dinero” abre la vista de dinero: por rival y por pareja, cuánto va por vuelta, presión, Doble B9, Carry y unidades, más el total. El Match se suma al terminar los 18. Vas +$1,000; con ROB, +$350.",
+  why:"Separar el marcador del dinero deja la pantalla del campo limpia. El dinero se revisa en el carrito o al final.",
+  w:{k:"home",h:15,conn:"ok",st:`ROB · F9 +2 · B9 ${robB9[14]}`},
+  p:{k:"money"}}
+];
+
+// Estatus real (watchStandingsV2 tras el hoyo 13): vuelta B9 y presiones abiertas por match.
+const STATUS=[["ROB","3, 1","g"],["FER","−2, 0","r"],["RIC","−3, −1","r"],["ANS","1","g"],["c/FER · ROB–RIC","1","g"],["c/FER · ROB–ANS","5, 2","g"],["c/FER · RIC–ANS","−1","r"]];
+const W=document.getElementById('watch'), PH=document.getElementById('phone');
+function connHTML(c,q){
+  if(c==='off') return `<div class="conn off"><span class="cd"></span>Sin iPhone · ${q||'grabo y mando después'}</div>`;
+  return `<div class="conn"><span class="cd"></span>iPhone</div>`;
+}
+function watchHTML(w){
+  const head=h=>`<div class="wh"><b>H${h}</b><span>Par ${PAR[h]||4} · ${YD[h]||408} yd</span></div>`;
+  const c=connHTML(w.conn);
+  if(w.k==='home') return c+head(w.h)+`<div class="wst">${w.st}</div>`+(w.toast?`<div class="toast"><span>${w.toast}</span><u>Deshacer</u></div>`:'')+`<div class="wmic"></div>`;
+  if(w.k==='rec') return c+`<div class="wh"><b>H${w.h}</b><span>escuchando…</span></div><div class="live">«${w.heard}»</div><div class="wmic rec sm"></div>`;
+  if(w.k==='queued') return connHTML('off','1 en cola')+`<div class="wh"><b>H${w.h}</b><span>guardado</span></div><div class="live">«${w.heard}»</div><div class="qbox">En cola · se manda al reconectar. H14 queda pendiente de revisar.</div>`;
+  if(w.k==='prop') return c+`<div class="wtag">Se anota en H${w.h}${w.tag?' · '+w.tag:''}</div><div class="heard">Oí: «${w.heard}»</div><table class="wt">`+w.rows.map(r=>`<tr><td>${r[0]}</td><td class="n ${r[2]||''}">${r[1]}</td><td class="n o">${r[3]||''}</td></tr>`).join('')+`</table>`+(w.oyes?`<div class="wx">Oyes ${w.oyes}</div>`:'')+(w.units?`<div class="wx">Unidad ${w.units}</div>`:'')+`<div class="wbtn wok">Aceptar</div>`;
+  if(w.k==='done') return c+`<div class="ack"><b>✓ ${w.msg}</b>${w.lines.map(l=>`<span>${l}</span>`).join('')}</div><div class="toast"><span>5 s para deshacer</span><u>Deshacer</u></div><div class="wst" style="margin-top:auto">Siguiente: H${w.h+1}</div>`;
+  if(w.k==='resp') return c+`<div class="wh"><b>Estatus</b><span>H13 · B9</span></div><table class="wt">`+STATUS.map((s,k)=>`<tr${k>=4?' class="pair"':''}><td>${s[0]}</td><td class="n ${s[2]==='g'?'chg':'neg'}">${s[1]}</td></tr>`).join('')+`</table><div class="wbtn wcl">Cerrar</div>`;
+}
+
+function barHTML(on,rec){return `<div class="bar"><div class="t ${on==='t'?'on':''}"><span class="ic"></span>Tarjeta</div><div class="mic ${rec?'rec':''}"></div><div class="t ${on==='d'?'on':''}"><span class="ic" style="border-radius:50%"></span>Resultados</div></div>`;}
+function holeHTML(p){
+  const h=p.h, par=PAR[h], u=p.u||{};
+  const rows=P.map(a=>`<div class="row"><div class="who"><b>${a}${(u[a]||[]).map(x=>`<span class="upill ${x[1]}">${x[0]}</span>`).join('')}</b><i>sin stroke aquí</i></div><div class="step"><span class="sq">−</span>${mk(p.s[a],par)}<span class="sq">+</span></div></div>`).join('');
+  return `<div class="sb"></div><div class="top"><span>CGM · Blancas</span><span class="more">Ronda ⋯</span></div><div class="body">
+  <div class="hole"><span>‹</span><div style="text-align:center"><small>HOYO ${h} · ${h} DE 18</small><div class="n">${h}</div><small>PAR ${par} · HCP ${HCP[h]} · ${YD[h]} YD</small></div><span>›</span></div>
+  <div class="strip"><span>ROB <b class="up">B9 ${robB9[h-1+(p.s.DAN?1:0)]||robB9[h-1]}</b></span><span>FER</span><span>RIC</span><span>ANS</span><span>con FER</span></div>
+  <div class="add" style="margin:0 10px 6px">+ Evento / nota (a mano)</div>
+  <div class="rows">${rows}</div>`+(p.oy?`<div class="oy">OYES · ${p.oy.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+
+  (p.uNote?`<div class="oy" style="color:#5E584C">Unidades: <span>dorado</span> dictada · <span style="background:#EFE8DA;color:#5E584C">gris</span> auto</div>`:'')+
+  (p.off?`<div class="offban">El reloj no alcanza al iPhone: el dictado espera en el reloj.</div>`:'')+(p.ban?`<div class="ban"><span>${p.ban.split(' · ')[0]}</span><span>Deshacer</span></div>`:'')+
+  `</div>`+barHTML('',p.rec);
+}
+function voiceHTML(p){
+  return holeHTML({h:p.h,s:{}}).replace(/<div class="bar">[\s\S]*$/,'')+`<div class="sheet"><div class="grab"></div><div class="hd"><span>Dictar · Hoyo ${p.h}</span><span style="color:#5E584C;font-weight:500">Cerrar</span></div>
+  <div class="quote">“${p.quote}”</div><div class="caps" style="font-size:8.5px">Así quedaría</div>
+  <table class="pt">${p.rows.map(r=>`<tr><td><b>${r[0]}</b></td><td class="n ${r[2]||''}">${r[1]}</td></tr>`).join('')}</table>
+  <div class="btn">Anotar</div></div>`+barHTML('',false);
+}
+function tarjetaHTML(){
+  const holes=[10,11,12,13,14];
+  const sc=h=>h<=11?B9[h]:FINAL[h];
+  const pr=h=>PARS[h]||PAR[h];
+  const body=holes.map(h=>`<tr${h===14?' class="cur"':''}><td>${h}</td><td>${pr(h)}</td>`+P.map(a=>`<td>${mk(sc(h)[a],pr(h))}${a==='DAN'&&(h===10||h===11)?'<span class="sd">●</span>':''}${h===14&&['DAN','FER','ROB'].includes(a)?'<span class="ud">●</span>':''}</td>`).join('')+`</tr>`).join('')
+   +[15,16,17,18].map(h=>`<tr><td>${h}</td><td style="color:#B5AD9C">·</td>${P.map(()=>'<td><span class="mk e">–</span></td>').join('')}</tr>`).join('');
+  return `<div class="sb"></div><div class="top"><span>‹ Hoyo 15</span><span class="more">Revisar a un jugador</span></div>
+  <div class="seg"><span>F9 · 1–9</span><span class="on">B9 · 10–18</span></div>
+  <table class="card"><tr><th>H</th><th>P</th>${P.map(a=>`<th>${a}</th>`).join('')}</tr>${body}</table>
+  <div style="margin:4px 12px;font-size:9px;color:#5E584C"><span style="color:#157A3B">bajo par</span> · par · <span style="color:#B3261E">sobre par</span> · <span style="color:#1F4E9C">●</span> stroke · <span style="color:#9A6B00">●</span> unidad/oye</div>
+  <div class="grow"></div>`+barHTML('t',false);
+}
+// Valores reales: resultadoRowsV2() y matchResumenV2() de la app con la ronda demo cortada en el hoyo 14.
+const RES=[
+ ["Individual",[["ROB","DAN recibe 8 · Carry","+2","+3 +1","0",350],["FER","sin strokes","−2","−3 −1","−1",-175],["RIC","sin strokes","+3 +1 −1","−2","+2",50],["ANS","sin strokes","+2","+1","+2",150]]],
+ ["Parejas · con FER",[["ROB – RIC","sin strokes","+6 +3","+3","+3",225],["ROB – ANS","sin strokes","+5 +2 −2","+6 +3","+3",225],["RIC – ANS","ANS recibe 12","+3","+1","+3",175]]]
+];
+const money=v=>(v>0?'+':v<0?'−':'')+'$'+Math.abs(v);
+function resHTML(){
+  const total=RES.flatMap(g=>g[1]).reduce((s,r)=>s+r[5],0);
+  const card=g=>`<div class="caps" style="font-size:8px;margin:6px 12px 2px">${g[0]} · F9 · B9 · Unid · $</div><div class="list">`+g[1].map(r=>`<div class="mrow"><div style="min-width:0"><b>${r[0]}</b><i>${r[1]}</i></div><div style="display:flex;gap:6px;align-items:center;font-size:9.5px;font-weight:600"><span>${r[2]}</span><span>${r[3]}</span><span>${r[4]}</span><span class="v ${r[5]>=0?'up':'dn'}" style="min-width:36px">${money(r[5])}</span></div></div>`).join('')+`</div>`;
+  return `<div class="sb"></div><div class="top"><span>‹ Hoyo 15</span><span>después de 14 hoyos</span></div><div class="body">
+  <div class="tot"><div class="caps" style="font-size:8.5px">DAN · total en curso</div><div class="m up" style="font-size:22px">${money(total)}</div><div style="font-size:9.5px;color:#5E584C">4 individuales · 3 parejas</div></div>
+  ${RES.map(card).join('')}</div>`+barHTML('d',false);
+}
+function detHTML(){
+  const rows=[["F9","+2","Vuelta +2",50],["B9","+3 · +1","Doble B9: vuelta y presión ×2",200],["Match","+5","Se suma al terminar los 18",0],["Carry","+3 · +1","Con la apuesta original",100],["Unidades","0","Campo +1 · Oyes −1",0]];
+  return `<div class="sb"></div><div class="top"><span>‹ Resultados</span><span class="more">Qué cuenta</span></div><div class="body">
+  <div class="tot"><div class="caps" style="font-size:8.5px">DAN vs ROB · DAN recibe 8</div><div style="font-size:9.5px;color:#5E584C;margin-top:2px">vuelta $50 · presión $50 · match $50 · unidad $25</div><div style="font-size:9.5px;color:#6E4600;margin-top:2px;font-weight:600">Carry B9 activo · Doble B9</div></div>
+  <div class="detail">`+rows.map(r=>`<div class="mrow"><div><b>${r[0]}</b><i>${r[2]}</i></div><div style="display:flex;gap:8px;align-items:center"><span class="chips">${r[1]}</span><span class="v ${r[3]>0?'up':''}">${money(r[3])}</span></div></div>`).join('')+
+  `<div class="mrow totrow"><div><b>Total</b><i>ROB te paga</i></div><span class="v" style="color:#fff">+$350</span></div></div></div>`+barHTML('d',false);
+}
+// Marcador real (resultadoRowsV2 + individualZoomRows/pairZoomRows) tras el hoyo 14.
+// Resultado completo real tras H14 (resultadoRowsV2 + matchResumenV2): F9 y B9 con presiones, Match y unidades.
+const SCORE=[
+ ["Individual",[["ROB","DAN recibe 8 · Carry · Doble B9","+2","+3 +1","+5","0"],["FER","sin strokes","−2","−3 −1","−5","−1"],["RIC","sin strokes","+3 +1 −1","−2","+1","+2"],["ANS","sin strokes","+2","+1","+3","+2"]]],
+ ["Parejas · con FER",[["ROB–RIC","sin strokes","+6 +3","+3","+9","+3"],["ROB–ANS","sin strokes","+5 +2 −2","+6 +3","+11","+3"],["RIC–ANS","ANS recibe 12","+3","+1","+4","+3"]]]
+];
+function scoreResHTML(){
+  const col=v=>{const f=v.trim()[0];return f==='+'?'#157A3B':f==='−'?'#B3261E':'#5E584C';};
+  const cell=(v,live)=>`<td style="color:${col(v)};font-weight:${live?800:600};${live?'background:#E3F1E7;':''}">${v.split(' ').map((x,k)=>k?`<span style="font-size:8px;font-weight:600">${x}</span>`:x).join(' ')}</td>`;
+  const card=g=>`<div class="caps" style="font-size:8px;margin:6px 12px 2px">${g[0]}</div><table class="card" style="font-size:10.5px"><tr><th style="text-align:left;padding-left:5px">vs</th><th>F9 ✓</th><th style="color:#157A3B">B9 · H14</th><th>Match</th><th>Unid</th><th></th></tr>`+
+    g[1].map(r=>`<tr><td style="text-align:left;padding:4px 0 4px 5px"><b>${r[0]}</b><br><span style="font-size:7.5px;color:#1F4E9C">${r[1]==='sin strokes'?'':r[1]}</span></td>${cell(r[2])}${cell(r[3],true)}${cell(r[4])}${cell(r[5])}<td style="color:#5E584C">⌕</td></tr>`).join('')+`</table>`;
+  return `<div class="sb"></div><div class="top"><span>‹ Hoyo 15</span><span class="more">Ver dinero ›</span></div><div class="body">
+  <div class="hole" style="padding:6px 10px"><div><small>ÚLTIMO HOYO</small><div class="n" style="font-size:22px">H14</div></div><div style="text-align:right"><small>B9 · 10–18 en juego</small><div style="font-weight:700">5 de 9</div><small>F9 cerrado</small></div></div>
+  ${SCORE.map(card).join('')}
+  <div style="margin:3px 12px;font-size:8.5px;color:#5E584C">Vuelta primero, presiones chicas al lado. Match = F9 + B9 (se cobra al final). ⌕ = zoom hoyo por hoyo.</div></div>`+barHTML('d',false);
+}
+const ZOOM=[[10,4,"6","5",6,"✓",1,""],[11,5,"7","6",7,"✓",2,"abre 0"],[12,4,"9","9",9,"=",2,"0"],[13,4,"6","6",7,"✓",3,"+1"],[14,3,"3","3",3,"=",3,"+1"]];
+function zoomHTML(){
+  return `<div class="sb"></div><div class="top"><span>‹ Resultados</span><span>DAN vs ROB · B9</span></div><div class="body">
+  <div class="seg"><span>F9 ✓ +2</span><span class="on">B9 · en juego</span></div>
+  <table class="card"><tr><th>H</th><th>P</th><th>DAN</th><th>neto</th><th>ROB</th><th></th><th>Vuelta</th><th>Pres.</th></tr>`+
+  ZOOM.map(z=>`<tr${z[0]===14?' class="cur"':''}><td><b>${z[0]}</b></td><td>${z[1]}</td><td>${z[2]}${z[2]!==z[3]?'<span class="sd">●</span>':''}</td><td>${z[3]}</td><td>${z[4]}</td><td class="${z[5]==='✓'?'g':''}" style="${z[5]==='✓'?'color:#157A3B;font-weight:700':''}">${z[5]}</td><td style="font-weight:700;color:#157A3B">+${z[6]}</td><td style="color:#1F4E9C;font-size:9px">${z[7]}</td></tr>`).join('')+
+  `<tr><td colspan="8" style="color:#B5AD9C;font-size:9px;padding:5px 0">15 · 16 · 17 · 18 por jugar</td></tr></table>
+  <div style="margin:2px 12px;font-size:9px;color:#5E584C"><span style="color:#1F4E9C">●</span> recibes stroke · ✓ ganaste · = empate</div>
+  </div>`+barHTML('d',false);
+}
+// Dinero por concepto; cada fila suma lo mismo que el $ de resultadoRowsV2 (vuelta $50, presión $50, unidad $25).
+const MONEY=[["ROB",100,50,100,100,0,350],["FER",-100,-50,0,0,-25,-175],["RIC",0,0,0,0,50,50],["ANS",100,0,0,0,50,150],["ROB–RIC",100,50,0,0,75,225],["ROB–ANS",100,50,0,0,75,225],["RIC–ANS",100,0,0,0,75,175]];
+function moneyHTML(){
+  const c=v=>v===0?'<td style="color:#B5AD9C">0</td>':`<td class="${v>0?'g':'r'}" style="font-weight:600;color:${v>0?'#157A3B':'#B3261E'}">${v>0?'+':'−'}${Math.abs(v)}</td>`;
+  const total=MONEY.reduce((s,r)=>s+r[6],0);
+  return `<div class="sb"></div><div class="top"><span>‹ Resultados</span><span>dinero tras H14</span></div><div class="body">
+  <div class="tot"><div class="caps" style="font-size:8.5px">DAN · total en curso</div><div class="m up" style="font-size:22px">+$${total.toLocaleString('es-MX')}</div><div style="font-size:9px;color:#5E584C">vuelta $50 · presión $50 · unidad $25 · Match al final</div></div>
+  <table class="card" style="font-size:9px"><tr><th style="text-align:left;padding-left:4px">vs</th><th>Vuelta</th><th>Pres.</th><th>Doble B9</th><th>Carry</th><th>Unid</th><th>Total</th></tr>`+
+  MONEY.map((r,k)=>`<tr${k===4?' style="border-top:2px solid #E4DCCB"':''}><td style="text-align:left;padding-left:4px;font-weight:700">${k>=4?'con FER<br><span style="font-weight:500;color:#5E584C">'+r[0]+'</span>':r[0]}</td>${c(r[1])}${c(r[2])}${c(r[3])}${c(r[4])}${c(r[5])}<td style="font-weight:800">${money(r[6])}</td></tr>`).join('')+
+  `</table><div style="margin:2px 12px;font-size:8.5px;color:#5E584C">Vuelta y presión suman F9 + B9. Toca una fila para ver cada concepto.</div></div>`+barHTML('d',false);
+}
+function phoneHTML(p){return p.k==='hole'?holeHTML(p):p.k==='voice'?voiceHTML(p):p.k==='tarjeta'?tarjetaHTML():p.k==='res'?scoreResHTML():p.k==='zoom'?zoomHTML():moneyHTML();}
+
+let i=0;
+const prog=document.getElementById('prog');
+steps.forEach((s,n)=>{const b=document.createElement('button');b.type='button';b.textContent=n+1;b.setAttribute('aria-label',`Paso ${n+1}: ${s.t}`);b.onclick=()=>go(n);prog.appendChild(b);});
+function go(n){
+  i=Math.max(0,Math.min(steps.length-1,n)); const s=steps[i];
+  document.getElementById('sNum').textContent=`Paso ${i+1} de ${steps.length}`;
+  document.getElementById('sTitle').textContent=s.t;
+  const say=document.getElementById('sSay');
+  if(s.say){say.hidden=false;say.innerHTML=`<span class="caps">Daniel dice</span><q>${s.say}</q>`;}else{say.hidden=false;say.innerHTML=`<span class="caps">Daniel</span>No dice nada: solo mira o toca.`;}
+  document.getElementById('sText').textContent=s.txt;
+  document.getElementById('sWhy').textContent=s.why;
+  W.innerHTML=watchHTML(s.w); PH.innerHTML=phoneHTML(s.p);
+  [...prog.children].forEach((b,k)=>{b.className=k===i?'on':k<i?'done':'';b.setAttribute('aria-selected',k===i);});
+  document.getElementById('prev').disabled=i===0;
+  const nx=document.getElementById('next'); nx.disabled=i===steps.length-1; nx.textContent=i===steps.length-1?'Fin':'Siguiente';
+  try{localStorage.setItem('cs-ej-step',i)}catch(e){}
+}
+document.getElementById('prev').onclick=()=>go(i-1);
+document.getElementById('next').onclick=()=>go(i+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);});
+let start=0; try{start=+localStorage.getItem('cs-ej-step')||0}catch(e){}
+go(start);
+</script>

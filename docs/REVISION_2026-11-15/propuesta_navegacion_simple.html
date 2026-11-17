@@ -1,0 +1,317 @@
+<title>Caddie Score · Navegación en el campo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: columna de lectura + bandas de maquetas iPhone/Watch lado a lado. Paleta = CSV2 de la app. */
+:root{
+  --bg:#F7F3EA; --surface:#FFFFFF; --ink:#1A1A17; --sec:#5E584C; --line:#E4DCCB;
+  --green:#157A3B; --red:#B3261E; --stroke:#1F4E9C; --unitBg:#F3E2B3; --unitFg:#6E4600;
+  --dev:#1A1A17; --devScreen:#F7F3EA; --watch:#000; --wInk:#F2F2F2; --wSec:#A8A8A8; --wCard:#1C1C1E;
+  --ui: -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  --disp: -apple-system, "SF Pro Display", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14130F; --surface:#1E1C17; --ink:#F1ECE0; --sec:#B5AD9C; --line:#36322A;
+  --green:#3FAE67; --red:#E5685F; --stroke:#7EA6EC; --unitBg:#4A3B14; --unitFg:#F3D58A;
+  --dev:#3A372F; --devScreen:#F7F3EA; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14130F; --surface:#1E1C17; --ink:#F1ECE0; --sec:#B5AD9C; --line:#36322A;
+  --green:#3FAE67; --red:#E5685F; --stroke:#7EA6EC; --unitBg:#4A3B14; --unitFg:#F3D58A;
+  --dev:#3A372F; --devScreen:#F7F3EA; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+h1{font:700 32px/1.15 var(--disp);margin:0;text-wrap:balance}
+h2{font:700 21px/1.25 var(--disp);margin:0 0 12px;text-wrap:balance}
+h3{font:600 15px/1.3 var(--ui);margin:0 0 6px}
+p{margin:0;max-width:68ch}
+.lede{color:var(--sec);font-size:17px;margin-top:8px}
+.caps{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sec);font-weight:600}
+.rule{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px}
+.pill b{color:var(--green)}
+/* Antes / después */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.cmp{grid-template-columns:1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.big{font:700 40px/1 var(--disp)}
+.big.bad{color:var(--red)} .big.good{color:var(--green)}
+.tree{font-size:13.5px;margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.tree li{display:flex;gap:8px;align-items:baseline}
+.tree .k{min-width:84px;color:var(--sec);font-size:12px}
+.x{color:var(--red);text-decoration:line-through;text-decoration-thickness:1px}
+/* Maquetas */
+.stage{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.shot{display:flex;flex-direction:column;gap:10px;width:248px;max-width:100%}
+.shot .cap{font-size:13px;color:var(--sec)}
+.phone{width:248px;max-width:100%;aspect-ratio:248/510;background:var(--dev);border-radius:38px;padding:9px;box-sizing:border-box}
+.scr{background:var(--devScreen);color:#1A1A17;border-radius:30px;height:100%;overflow:hidden;display:flex;flex-direction:column;font-size:11px;position:relative}
+.sb{height:22px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 12px 6px;font-size:10px;color:#5E584C}
+.dot{width:8px;height:8px;border-radius:50%;background:#157A3B;display:inline-block;margin-right:4px}
+.more{border:1px solid #E4DCCB;border-radius:8px;padding:2px 7px;background:#fff;font-weight:700;color:#1A1A17}
+.hole{margin:0 10px;background:#157A3B;color:#fff;border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center}
+.hole .n{font:800 28px/1 var(--disp)}
+.hole small{opacity:.85;font-size:9px;letter-spacing:.06em}
+.strip{display:flex;gap:4px;margin:6px 10px}
+.strip span{flex:1;background:#fff;border:1px solid #E4DCCB;border-radius:7px;text-align:center;padding:3px 0;font-size:9.5px;font-weight:600}
+.up{color:#157A3B}.dn{color:#B3261E}
+.rows{margin:2px 10px;background:#fff;border:1px solid #E4DCCB;border-radius:12px;flex:1;display:flex;flex-direction:column}
+.row{display:flex;align-items:center;justify-content:space-between;padding:0 8px;flex:1;border-bottom:1px solid #EFE8DA}
+.row:last-child{border-bottom:0}
+.who b{font-size:13px;display:block}
+.who i{font-style:normal;font-size:8.5px;color:#1F4E9C}
+.step{display:flex;align-items:center;gap:6px}
+.sq{width:24px;height:24px;border-radius:7px;border:1px solid #E4DCCB;display:grid;place-items:center;font-weight:700;color:#5E584C}
+.sc{font:700 17px/1 var(--disp);width:24px;text-align:center}
+.circ{border:1.5px solid #157A3B;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.box2{border:1.5px solid #B3261E;width:21px;height:21px;display:grid;place-items:center}
+.add{margin:6px 10px 0;display:flex;gap:6px}
+.add span{flex:1;text-align:center;border:1px dashed #9A6B00;color:#6E4600;background:#F3E2B3;border-radius:8px;padding:5px 0;font-weight:600;font-size:10px}
+.bar{display:flex;justify-content:space-around;align-items:center;padding:8px 12px 14px;margin-top:6px;background:#fff;border-top:1px solid #E4DCCB}
+.bar .t{display:flex;flex-direction:column;align-items:center;font-size:9px;color:#5E584C;gap:2px}
+.bar .t.on{color:#157A3B;font-weight:700}
+.ic{width:18px;height:14px;border:1.5px solid currentColor;border-radius:3px}
+.mic{width:52px;height:52px;border-radius:50%;background:#157A3B;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.mic::before{content:"";width:12px;height:20px;border-radius:7px;background:#fff}
+/* Tarjeta */
+.seg{display:flex;margin:4px 10px;background:#ECE5D6;border-radius:8px;padding:2px}
+.seg span{flex:1;text-align:center;padding:3px 0;border-radius:6px;font-size:9.5px;color:#5E584C}
+.seg span.on{background:#fff;color:#1A1A17;font-weight:700}
+table.card{margin:4px 10px;border-collapse:collapse;width:calc(100% - 20px);background:#fff;border-radius:10px;overflow:hidden;font-size:10px}
+.card th{font-size:8.5px;color:#5E584C;font-weight:600;padding:3px 0;border-bottom:1px solid #E4DCCB}
+.card td{text-align:center;padding:3.5px 0;border-bottom:1px solid #F1EBDF}
+.card tr.cur td{background:#E3F1E7}
+.card tr.sel td:nth-child(3){outline:2px solid #157A3B;outline-offset:-2px}
+.card .g{color:#157A3B;font-weight:700}.card .r{color:#B3261E;font-weight:700}
+.card .u{background:#F3E2B3}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.14);padding:10px 12px 16px;display:flex;flex-direction:column;gap:6px}
+.grab{width:34px;height:4px;border-radius:2px;background:#D8D0BF;margin:0 auto 2px}
+.sheet .l{display:flex;justify-content:space-between;align-items:center}
+.btn{background:#157A3B;color:#fff;text-align:center;border-radius:9px;padding:7px 0;font-weight:700}
+/* Resultados */
+.tot{margin:6px 10px;background:#fff;border:1px solid #E4DCCB;border-radius:12px;padding:10px}
+.tot .m{font:600 26px/1.1 var(--disp);color:#157A3B}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:1px solid #F1EBDF;background:#fff}
+.mrow:first-child{border-radius:12px 12px 0 0}.mrow:last-child{border-radius:0 0 12px 12px;border-bottom:0}
+.list{margin:2px 10px;border:1px solid #E4DCCB;border-radius:12px}
+.mrow b{font-size:12px}.mrow i{font-style:normal;font-size:9px;color:#5E584C;display:block}
+.mrow .$,.mrow .v{font-weight:700;font-size:12px}
+.chev{color:#B5AD9C;margin-left:4px}
+/* Watch */
+.wshot{display:flex;flex-direction:column;gap:10px;width:176px}
+.watch{width:176px;height:214px;background:#2A2A2A;border-radius:46px;padding:10px;box-sizing:border-box;position:relative}
+.watch::after{content:"";position:absolute;right:-5px;top:62px;width:6px;height:28px;background:#3A3A3A;border-radius:3px}
+.wsc{background:var(--watch);color:var(--wInk);border-radius:36px;height:100%;padding:16px 12px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;font-size:10px;overflow:hidden}
+.wh{display:flex;justify-content:space-between;align-items:baseline}
+.wh b{font:700 22px/1 var(--disp)}
+.wh span{color:var(--wSec);font-size:9.5px}
+.wstat{color:#5FD08A;font-weight:600;font-size:10px}
+.wmic{margin:auto auto 0;width:76px;height:76px;border-radius:50%;background:#157A3B;display:grid;place-items:center}
+.wmic::before{content:"";width:16px;height:28px;border-radius:9px;background:#fff}
+.wtbl{width:100%;border-collapse:collapse;font-size:11px}
+.wtbl td{padding:3px 2px;border-bottom:1px solid #2C2C2E}
+.wtbl td:first-child{font-weight:700}
+.wtbl td.n{text-align:right;font-weight:700}
+.wtbl .dub{color:#E8C25A}
+.wtbl .chg{color:#5FD08A}
+.wok{margin-top:auto;background:#157A3B;color:#fff;text-align:center;border-radius:20px;padding:7px 0;font-weight:700;font-size:12px}
+.wclose{margin-top:auto;background:#2C2C2E;text-align:center;border-radius:20px;padding:7px 0;font-weight:600;font-size:12px}
+.toast{background:#1C3B27;border-radius:12px;padding:6px 8px;display:flex;justify-content:space-between;font-size:10px}
+.toast u{text-decoration:none;color:#5FD08A;font-weight:700}
+/* Tablas de mapeo */
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+table.map{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+.map th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);padding:10px 14px;border-bottom:1px solid var(--line)}
+.map td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.map tr:last-child td{border-bottom:0}
+.map code{font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:5px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-keep{background:#DCEFE2;color:#0E5A2B}.t-merge{background:var(--unitBg);color:var(--unitFg)}.t-out{background:#ECE5D6;color:#5E584C}
+.qs{display:flex;flex-direction:column;gap:10px;margin:0;padding-left:20px}
+.qs li{max-width:72ch}
+.note{border-left:3px solid var(--stroke);padding:4px 0 4px 14px;color:var(--sec)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="caps">Caddie Score · propuesta de diseño · 15-nov-2026</div>
+  <h1>Navegación en el campo: tres destinos y un mic</h1>
+  <p class="lede">Durante la ronda solo hacen falta dos cosas: anotar el hoyo y ver cómo vas. Todo lo demás (setup, historial, catálogo) sale del campo y se mueve a un menú “Ronda”. Solo cambian pantallas y navegación; el cálculo y el V2T quedan igual.</p>
+  <div class="rule">
+    <span class="pill">Hoyo · <b>Tarjeta</b> · <b>Resultados</b></span>
+    <span class="pill">Un solo lugar para corregir</span>
+    <span class="pill">Reloj: 3 estados, no 5</span>
+  </div>
+</header>
+
+<section>
+  <h2>Antes y después: qué se abre desde el hoyo</h2>
+  <div class="cmp">
+    <div class="box">
+      <div class="caps">Hoy</div>
+      <div class="big bad">10 hojas</div>
+      <ul class="tree">
+        <li><span class="k">Barra</span>Tarjeta · Evento · Mic · Nota · Resultado</li>
+        <li><span class="k">Íconos arriba</span>Auditoría · Skins · Apuestas · Setup · Historial · Cerrar ronda</li>
+        <li><span class="k">Corregir hoyo</span>Tarjeta, Contraste y Auditoría (3 hojas)</li>
+        <li><span class="k">Qué cuenta</span>BetSwitches y BetEdit (2 hojas)</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="caps">Propuesta</div>
+      <div class="big good">3 + menú</div>
+      <ul class="tree">
+        <li><span class="k">Barra</span>Tarjeta · Mic · Resultados</li>
+        <li><span class="k">En el hoyo</span>“+ Evento / nota” en una sola hoja, arriba de los jugadores</li>
+        <li><span class="k">Menú “Ronda”</span>Setup · Historial · Catálogo · Cerrar ronda (fuera del juego)</li>
+        <li><span class="k">Corregir hoyo</span>Solo en la Tarjeta, con modo “Revisar a un jugador”</li>
+        <li><span class="k">Qué cuenta</span>Una sola hoja dentro del detalle del match</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>iPhone</h2>
+  <div class="stage">
+    <div class="shot">
+      <div class="phone"><div class="scr">
+        <div class="sb"></div>
+        <div class="top"><span><span class="dot"></span>CGM · sale H10</span><span class="more">Ronda ⋯</span></div>
+        <div class="hole"><span>‹</span><div style="text-align:center"><small>HOYO 14 · 5 DE 18</small><div class="n">14</div><small>PAR 4 · HCP 7</small></div><span>›</span></div>
+        <div class="strip"><span>ALC <b class="up">+1</b></span><span>MIG <b class="dn">−2</b></span><span>FED <b>AS</b></span><span>Par <b class="up">+1</b></span></div>
+        <div class="add" style="margin:0 10px 6px"><span>+ Evento / nota (a mano)</span></div>
+        <div class="rows">
+          <div class="row"><div class="who"><b>DAN</b><i>recibe de FED</i></div><div class="step"><span class="sq">−</span><span class="sc">4</span><span class="sq">+</span></div></div>
+          <div class="row"><div class="who"><b>ALC</b><i style="color:#5E584C">sin stroke</i></div><div class="step"><span class="sq">−</span><span class="sc"><span class="box2">5</span></span><span class="sq">+</span></div></div>
+          <div class="row"><div class="who"><b>MIG</b><i style="color:#5E584C">sin stroke</i></div><div class="step"><span class="sq">−</span><span class="sc"><span class="circ">3</span></span><span class="sq">+</span></div></div>
+          <div class="row"><div class="who"><b>FED</b><i>recibe 1 de DAN</i></div><div class="step"><span class="sq">−</span><span class="sc" style="color:#B5AD9C">–</span><span class="sq">+</span></div></div>
+        </div>
+        <div class="bar"><div class="t"><span class="ic"></span>Tarjeta</div><div class="mic"></div><div class="t"><span class="ic" style="border-radius:50%"></span>Resultados</div></div>
+      </div></div>
+      <h3>Hoyo (inicio)</h3>
+      <p class="cap">Barra de 3: el mic queda solo en el centro y sin vecinos que se toquen por error. Evento y Nota se juntan en un botón arriba de los jugadores, lejos del mic. Las unidades dictadas salen como pastilla dorada junto al nombre. El semáforo de auditoría lleva a la Tarjeta en modo revisar.</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone"><div class="scr">
+        <div class="sb"></div>
+        <div class="top"><span>‹ Hoyo 14</span><span class="more">Revisar a un jugador</span></div>
+        <div class="seg"><span class="on">F9 · 10–18</span><span>B9 · 1–9</span></div>
+        <table class="card">
+          <tr><th>H</th><th>P</th><th>DAN</th><th>ALC</th><th>MIG</th><th>FED</th></tr>
+          <tr><td>10</td><td>4</td><td>4</td><td class="r">5</td><td>4</td><td class="g">3</td></tr>
+          <tr><td>11</td><td>3</td><td class="u">3</td><td>3</td><td class="r">4</td><td>3</td></tr>
+          <tr class="sel"><td>12</td><td>5</td><td class="g">4</td><td>5</td><td>5</td><td class="r">6</td></tr>
+          <tr><td>13</td><td>4</td><td>4</td><td>4</td><td class="r">5</td><td>4</td></tr>
+          <tr class="cur"><td>14</td><td>4</td><td>4</td><td>5</td><td class="g">3</td><td>–</td></tr>
+          <tr><td>15</td><td>4</td><td style="color:#B5AD9C">·</td><td style="color:#B5AD9C">·</td><td style="color:#B5AD9C">·</td><td style="color:#B5AD9C">·</td></tr>
+        </table>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="l"><b>Corregir hoyo 12 · DAN</b><span style="color:#5E584C">Cerrar</span></div>
+          <div class="l"><span>Golpes</span><span class="step"><span class="sq">−</span><span class="sc">4</span><span class="sq">+</span></span></div>
+          <div class="l"><span>Putts</span><span class="step"><span class="sq">−</span><span class="sc">2</span><span class="sq">+</span></span></div>
+          <div class="l"><span>Oyes / unidades</span><span style="color:#6E4600;font-weight:600">Sandy ›</span></div>
+          <div class="btn">Guardar</div>
+        </div>
+      </div></div>
+      <h3>Tarjeta = única puerta para corregir</h3>
+      <p class="cap">Tocar una celda abre una sola hoja de corrección (golpes, putts, oyes, unidades). “Revisar a un jugador” sustituye a Contraste y Auditoría: la misma tabla con una sola columna, para compararla con la tarjeta de papel o leerla en voz alta.</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone"><div class="scr">
+        <div class="sb"></div>
+        <div class="top"><span>‹ Hoyo 15</span><span class="more">Ver dinero ›</span></div>
+        <div class="hole"><div><small>ÚLTIMO HOYO</small><div class="n" style="font-size:22px">H14</div></div><div style="text-align:right"><small>B9 · 10–18</small><div style="font-weight:700">5 de 9</div><small>F9 cerrado</small></div></div>
+        <div class="list" style="margin-top:6px">
+          <div class="mrow"><div><b>ROB</b><i>F9 ✓ +2 · DAN recibe 8</i></div><span class="v up">B9 +3 · P +1 <span class="chev">⌕</span></span></div>
+          <div class="mrow"><div><b>FER</b><i>F9 ✓ −2</i></div><span class="v dn">B9 −3 · P −1 <span class="chev">⌕</span></span></div>
+          <div class="mrow"><div><b>RIC</b><i>F9 ✓ +3 · +1 −1</i></div><span class="v dn">B9 −2 <span class="chev">⌕</span></span></div>
+          <div class="mrow"><div><b>ANS</b><i>F9 ✓ +2</i></div><span class="v up">B9 +1 <span class="chev">⌕</span></span></div>
+          <div class="mrow"><div><b>con FER</b><i>RIC – ANS · F9 ✓ +3</i></div><span class="v up">B9 +1 <span class="chev">⌕</span></span></div>
+        </div>
+        <div style="flex:1"></div>
+        <div class="bar"><div class="t"><span class="ic"></span>Tarjeta</div><div class="mic"></div><div class="t on"><span class="ic" style="border-radius:50%"></span>Resultados</div></div>
+      </div></div>
+      <h3>Resultados</h3>
+      <p class="cap">Marcador, no dinero: resalta el último hoyo, cierra el F9 en una línea y despliega el B9 en juego con vuelta y presiones. La lupa abre el zoom hoyo por hoyo. “Ver dinero” abre otra vista con vuelta, presión, Doble B9, Carry y unidades. Skins va en un reporte propio (pendiente).</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Apple Watch</h2>
+  <div class="stage">
+    <div class="wshot">
+      <div class="watch"><div class="wsc">
+        <div class="wh"><b>H14</b><span>Par 4 · 312 yd</span></div>
+        <div class="wstat">ALC +1 · MIG −2 · FED AS</div>
+        <div class="toast"><span>Anotado H13 ✓</span><u>Deshacer</u></div>
+        <div class="wmic"></div>
+      </div></div>
+      <h3>1 · Hoyo</h3>
+      <p class="cap">Mic grande, estado del match en una línea. “Anotado ✓ · Deshacer” es un aviso de 5 s aquí mismo, no una pantalla. Grabar y “trabajando” son el mismo mic animado.</p>
+    </div>
+    <div class="wshot">
+      <div class="watch"><div class="wsc">
+        <div class="wh"><b>H14</b><span>propuesta</span></div>
+        <table class="wtbl">
+          <tr><td>DAN</td><td class="n">4</td><td class="n" style="color:var(--wSec)">2p</td></tr>
+          <tr><td>ALC</td><td class="n chg">5→6</td><td class="n" style="color:var(--wSec)">2p</td></tr>
+          <tr><td>MIG</td><td class="n">3</td><td class="n" style="color:var(--wSec)">1p</td></tr>
+          <tr><td>FED</td><td class="n dub">5?</td><td class="n" style="color:var(--wSec)">–</td></tr>
+        </table>
+        <div class="wok">Aceptar</div>
+      </div></div>
+      <h3>2 · Tarjeta propuesta</h3>
+      <p class="cap">Mismas columnas y orden que el iPhone: jugador, golpes, putts. Lo dudoso en dorado, lo que cambia como “5→6”. Aceptar siempre abajo; la corona solo desplaza.</p>
+    </div>
+    <div class="wshot">
+      <div class="watch"><div class="wsc">
+        <div class="wh"><b>vs ALC</b><span>H8</span></div>
+        <table class="wtbl">
+          <tr><td>DAN</td><td class="n">5</td><td class="n" style="color:#7EA6EC">•</td><td class="n">4</td></tr>
+          <tr><td>ALC</td><td class="n">5</td><td></td><td class="n">5</td></tr>
+        </table>
+        <div class="wstat" style="margin-top:4px">Ganaste el 8 con tu stroke</div>
+        <div class="wclose">Cerrar</div>
+      </div></div>
+      <h3>3 · Respuesta</h3>
+      <p class="cap">Las preguntas abren la tarjeta en modo lectura con una frase de resumen. Solo Cerrar.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:16px">Con 5 jugadores en 42 mm: tres columnas (jugador, golpes, putts) y las unidades como un punto dorado junto al nombre. Cabe sin desplazar en 46 mm; en 42 mm la quinta fila queda a un giro de corona.</p>
+</section>
+
+<section>
+  <h2>A dónde va cada pantalla</h2>
+  <div class="tbl"><table class="map">
+    <tr><th>Pantalla actual</th><th>Queda como</th><th></th></tr>
+    <tr><td><code>HoleScreenV2</code></td><td>Inicio; barra de 3 y menú “Ronda ⋯”</td><td><span class="tag t-keep">Se queda</span></td></tr>
+    <tr><td><code>VoiceSheetV2</code> + respuestas por voz</td><td>Hoja del mic en 3 zonas (ya especificado en REORG_VOICESHEET_V2)</td><td><span class="tag t-keep">Se queda</span></td></tr>
+    <tr><td><code>EventSheetV2</code> + <code>NoteSheetV2</code></td><td>Una hoja “Evento / nota” con dos pestañas</td><td><span class="tag t-merge">Se une</span></td></tr>
+    <tr><td><code>TarjetaV2</code></td><td>Destino de la barra; única puerta para corregir</td><td><span class="tag t-keep">Se queda</span></td></tr>
+    <tr><td><code>ContrastV2</code>, <code>AuditV2</code></td><td>Modo “Revisar a un jugador” de la Tarjeta</td><td><span class="tag t-merge">Se une</span></td></tr>
+    <tr><td>3 hojas de corrección</td><td>Una sola <code>CorrectionSheetV2</code></td><td><span class="tag t-merge">Se une</span></td></tr>
+    <tr><td><code>ResultadoV2</code> + <code>MatchDetailV2</code></td><td>Resultados = marcador (F9 cerrado, B9 en juego, zoom por match); dinero en una vista aparte</td><td><span class="tag t-keep">Se queda</span></td></tr>
+    <tr><td><code>SkinsV2</code></td><td>Reporte propio con su control (apuesta adicional). Pendiente</td><td><span class="tag t-out">Pendiente</span></td></tr>
+    <tr><td><code>BetSwitchesV2</code> + <code>BetEditV2</code></td><td>Una hoja “Qué cuenta” en el detalle del match</td><td><span class="tag t-merge">Se une</span></td></tr>
+    <tr><td><code>SetupV2</code>, <code>CatalogoV2</code>, <code>HistorialV2</code>, <code>MyHistoryV2</code>, Directorio</td><td>Menú “Ronda ⋯” (antes y después de jugar)</td><td><span class="tag t-out">Fuera del campo</span></td></tr>
+    <tr><td>Reloj: Resultado</td><td>Aviso con Deshacer en la pantalla del hoyo</td><td><span class="tag t-merge">Se une</span></td></tr>
+    <tr><td>Reloj: Grabando → Trabajando</td><td>Estado del mic en la pantalla del hoyo</td><td><span class="tag t-merge">Se une</span></td></tr>
+  </table></div>
+  <p class="note" style="margin-top:16px">Ninguna de estas uniones cambia qué se calcula. Las hojas que se juntan ya escriben con las mismas funciones (<code>applyHoleEntry</code>, <code>MatchBetSwitches</code>); solo cambia desde dónde se abren.</p>
+</section>
+
+<section>
+  <h2>Decisiones para Daniel</h2>
+  <ol class="qs">
+    <li>¿Barra de 3 (Tarjeta · Mic · Resultados) con Evento/nota dentro del hoyo, o mantener Evento y Nota en la barra?</li>
+    <li>¿“Revisar a un jugador” dentro de la Tarjeta reemplaza a Contraste y Auditoría?</li>
+    <li>¿“Qué cuenta” solo desde el detalle del match? (Skins queda pendiente como reporte propio.)</li>
+    <li>Reloj: ¿quitar la pantalla Resultado y dejar el aviso con Deshacer de 5 s?</li>
+    <li>Orden de trabajo sugerido: iPhone barra y menú → Tarjeta con corrección única → Resultados → reloj.</li>
+  </ol>
+</section>
+</div>

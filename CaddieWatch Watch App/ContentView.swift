@@ -40,7 +40,7 @@ private struct ConnectionBadge: View {
     let reachable: Bool
 
     var body: some View {
-        Text(reachable ? "● iPhone" : "● Sin iPhone · se manda después")
+        Text(reachable ? "● iPhone" : "● Sin iPhone")   // una línea en 42 mm; el aviso de cola ya dice que se manda después
             .font(.wCaps)
             .foregroundStyle(reachable ? CSW.green : CSW.warning)
             .multilineTextAlignment(.center)

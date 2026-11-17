@@ -6,6 +6,7 @@
 - **Proceso (razonamiento clave)**:
   - Vuelta 1: menú "⋯" en el Hoyo; barra de 4; "Reglas / Notas ›" dentro de Unidades; Auditoría fuera (antes se movió `CorrectionSheetV2` a `TarjetaV2.swift`); Resultado sin columna $ ni total y con columna Match; porqué por hoyo en el zoom (`holeWhyV2`, función propia: `watchWhyV2` y la voz del reloj no se tocaron); log de unidades con quién hizo la unidad; indicador "● iPhone" en el reloj.
   - Vuelta 2: Resultado sin ningún dinero; encabezado "Ronda completa · 18 hoyos"; chips del Hoyo sin dinero; Oyes legibles en el log; mismo texto de unidades en el desplegable del Detalle; marca naranja de faltantes y apertura en el nueve del primer faltante en la Tarjeta; texto largo del reloj partido para que compile en preview.
+  - Ajustes posteriores a la revisión de Daniel (`PROMPT_XCODE_COMMITS.md`): indicador del reloj en una línea ("● Sin iPhone") y se quita la fila duplicada "Ver unidades" del final del Detalle del match (queda la del desplegable).
   - Se encontraron y corrigieron 3 cortes con letra grande: encabezados "MATCH" y "UNID" de Resultado y "H14" en el log de unidades.
 - **Resultado**: build de iPhone y reloj compilan; **300 de 300** tests (291 originales sin cambiar + 2 de `HoleWhyTests` + 7 de `SegundaVueltaTests`). Verificado contra la demo: DAN vs ROB F9 +2, H10 "Ganas por tu stroke", H12 empate, H13 "Ganas 6 a 7".
 - **Archivos creados/modificados** (ruta):

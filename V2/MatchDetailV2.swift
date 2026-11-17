@@ -343,7 +343,6 @@ struct MatchDetailV2: View {
     private func linksBlock(_ resumen: MatchResumen, refresh: MatchManager.RefreshStateV2) -> some View {
         VStack(spacing: 10) {
             linkButton("Ver hoyo a hoyo", systemImage: "list.number") { zoomSegment = matchManager.currentSegmentV2 }
-            linkButton("Ver unidades", systemImage: "plus.circle") { unitLogSegment = "ALL" }
             if refresh.carryActive {
                 linkButton("Ver tarjeta Carry", systemImage: "rectangle.on.rectangle") { showCarryCard = true }
             }
