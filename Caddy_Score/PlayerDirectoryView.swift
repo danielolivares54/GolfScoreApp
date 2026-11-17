@@ -218,7 +218,7 @@ private struct PlayerDirectoryEditView: View {
                 }
             }
             .sheet(isPresented: $showingLog) {
-                RoundHistoryView(initialPlayerName: entry?.name ?? "Todos")
+                HistorialV2(initialPlayerName: entry?.name ?? "Todos")
             }
         }
     }

@@ -63,7 +63,6 @@
 		F87EB6933085278E004EBE88 /* Resumen_CaddyScore_y_Correccion.txt in Resources */ = {isa = PBXBuildFile; fileRef = F87EB6923085278E004EBE88 /* Resumen_CaddyScore_y_Correccion.txt */; };
 		F88434FE3082E0F80079F3EB /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = F88434FD3082E0F80079F3EB /* Algorithms */; };
 		F8A1001A2F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100102F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift */; };
-		F8A1001B2F43000100A1B2C3 /* Caddy_Score/ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100112F43000100A1B2C3 /* Caddy_Score/ContentView.swift */; };
 		F8A1001C2F43000100A1B2C3 /* Caddy_Score/MatchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100122F43000100A1B2C3 /* Caddy_Score/MatchManager.swift */; };
 		F8A1001D2F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100132F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift */; };
 		F8A1001E2F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100142F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift */; };
@@ -146,7 +145,6 @@
 		F868021E30A676BB00C9A6D7 /* SkinsV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinsV2.swift; sourceTree = "<group>"; };
 		F87EB6923085278E004EBE88 /* Resumen_CaddyScore_y_Correccion.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Resumen_CaddyScore_y_Correccion.txt; sourceTree = "<group>"; };
 		F8A100102F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/Caddy_ScoreApp.swift; sourceTree = "<group>"; };
-		F8A100112F43000100A1B2C3 /* Caddy_Score/ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/ContentView.swift; sourceTree = "<group>"; };
 		F8A100122F43000100A1B2C3 /* Caddy_Score/MatchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/MatchManager.swift; sourceTree = "<group>"; };
 		F8A100132F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/OpenAIService.swift; sourceTree = "<group>"; };
 		F8A100142F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/VoiceRecorder.swift; sourceTree = "<group>"; };
@@ -166,20 +164,9 @@
 				BetCatalog.swift,
 				Caddy_Score.xcdatamodeld,
 				CatalogoEventos.swift,
-				CoursePickerView.swift,
-				FuzzyReviewView.swift,
-				GuidedCaptureView.swift,
-				GuidedSetupView.swift,
-				HoleAuditView.swift,
-				IntentTestView.swift,
-				MatchSummaryView.swift,
-				MoneyTrackerView.swift,
+				MatchZoomView.swift,
 				PlayerDirectory.swift,
 				PlayerDirectoryView.swift,
-				RescueCaptureView.swift,
-				RoundHistoryView.swift,
-				ScorecardView.swift,
-				SetupWizardView.swift,
 				TextUtils.swift,
 			);
 			target = F8667F582F413A6400F2F850 /* Caddy_Score */;
@@ -309,7 +296,6 @@
 			isa = PBXGroup;
 			children = (
 				F8A100102F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift */,
-				F8A100112F43000100A1B2C3 /* Caddy_Score/ContentView.swift */,
 				F8A100122F43000100A1B2C3 /* Caddy_Score/MatchManager.swift */,
 				F8A100132F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift */,
 				F8A100142F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift */,
@@ -507,7 +493,6 @@
 				F8A1001A2F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift in Sources */,
 				F808CAEE3089691C00CAB58C /* TarjetaV2.swift in Sources */,
 				F808CAF5308971AE00CAB58C /* MatchDetailV2.swift in Sources */,
-				F8A1001B2F43000100A1B2C3 /* Caddy_Score/ContentView.swift in Sources */,
 				F8A1001F2F43000100A1B2C3 /* Caddy_Score/EventModels.swift in Sources */,
 				F82AA8E2304F6029004066B3 /* GolfScoreRecord.swift in Sources */,
 				F8A1001C2F43000100A1B2C3 /* Caddy_Score/MatchManager.swift in Sources */,

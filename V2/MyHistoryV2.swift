@@ -226,6 +226,223 @@ struct MyHistoryV2: View {
     }
 }
 
+// MARK: - Datos de "Mi Historial"
+//
+// Las cifras salen de las rondas cerradas (closed_rounds/*.json). Antes vivían en RoundHistoryView (v1, eliminada).
+
+enum MyHistoryData {
+    enum HoleResult { case win, tie, loss }
+
+    // Conteo de hoyos por resultado vs. par. "Doble o peor" se separó en Doble (+2), Triple (+3)
+    // y +4 o más para ver cuánto pesa cada tipo de desastre.
+    struct ScoreCounts {
+        var eagleOrBetter = 0, birdie = 0, par = 0, bogey = 0, double = 0, triple = 0, quadOrMore = 0
+        var total: Int { eagleOrBetter + birdie + par + bogey + double + triple + quadOrMore }
+        // Las cinco categorías de la estadística del match (Vista v2): birdie o menos, par, bogey, doble, triple o más.
+        var birdieOrLess: Int { eagleOrBetter + birdie }
+        var tripleOrMore: Int { triple + quadOrMore }
+
+        mutating func add(diff: Int) {
+            switch diff {
+            case ..<(-1): eagleOrBetter += 1
+            case -1:      birdie += 1
+            case 0:       par += 1
+            case 1:       bogey += 1
+            case 2:       double += 1
+            case 3:       triple += 1
+            default:      quadOrMore += 1
+            }
+        }
+    }
+
+    // Cifras de UNA ronda cerrada (mías = round.players.first). F9/B9 siguen el orden de juego de
+    // esa ronda (su startHole). Un nueve incompleto deja el valor en nil — no se promedia.
+    struct RoundFigures {
+        var counts = ScoreCounts()
+        var strokesF9: Int?, strokesB9: Int?, strokesTotal: Int?
+        var puttsF9: Int?, puttsB9: Int?, puttsTotal: Int?
+    }
+
+    static func figures(for round: RoundResultFile) -> RoundFigures? {
+        guard let yo = round.players.first,
+              let course = CourseCatalog.all.first(where: { $0.id == round.courseId }) else { return nil }
+        let parByHole = Dictionary(course.holes.map { ($0.number, $0.par) }, uniquingKeysWith: { a, _ in a })
+
+        var f = RoundFigures()
+        for (holeStr, gross) in yo.scores {
+            guard let holeNum = Int(holeStr), let par = parByHole[holeNum] else { continue }
+            f.counts.add(diff: gross - par)
+        }
+
+        let start = max(1, min(18, round.startHole))
+        let order = (0..<18).map { ((start - 1 + $0) % 18) + 1 }
+        func sum(_ values: [String: Int], _ holes: ArraySlice<Int>) -> Int? {
+            var total = 0
+            for hole in holes {
+                guard let v = values["\(hole)"], v > 0 else { return nil }
+                total += v
+            }
+            return total
+        }
+        f.strokesF9 = sum(yo.scores, order[0..<9])
+        f.strokesB9 = sum(yo.scores, order[9..<18])
+        if let a = f.strokesF9, let b = f.strokesB9 { f.strokesTotal = a + b }
+        f.puttsF9 = sum(yo.putts, order[0..<9])
+        f.puttsB9 = sum(yo.putts, order[9..<18])
+        if let a = f.puttsF9, let b = f.puttsB9 { f.puttsTotal = a + b }
+        return f
+    }
+
+    struct Stats {
+        var counts = ScoreCounts()
+        var oyesWins = 0
+        var moneyIndividual = 0
+        var moneyParejas = 0
+        // Hoyos donde YO recibí el stroke de ese rival
+        var receiveDecidedWin = 0, receiveDecidedTie = 0, receiveNoFactor = 0
+        // Hoyos donde YO le di el stroke a ese rival
+        var giveWinOrTie = 0, giveTotal = 0
+        var matchesCounted = 0
+        // Diferencial (gross - par) de cada hoyo que jugué, agrupado por tipo de hoyo —
+        // para el promedio y desviación estándar por par 3/4/5.
+        var diffsByPar: [Int: [Int]] = [3: [], 4: [], 5: []]
+
+        var moneyTotal: Int { moneyIndividual + moneyParejas }
+        var receiveTotal: Int { receiveDecidedWin + receiveDecidedTie + receiveNoFactor }
+        var receiveWinOrTiePct: Double {
+            guard receiveTotal > 0 else { return 0 }
+            return Double(receiveDecidedWin + receiveDecidedTie + (receiveNoFactor / 2)) / Double(receiveTotal)
+        }
+        var giveWinOrTiePct: Double {
+            guard giveTotal > 0 else { return 0 }
+            return Double(giveWinOrTie) / Double(giveTotal)
+        }
+
+        func average(forPar par: Int) -> Double? {
+            let diffs = diffsByPar[par] ?? []
+            guard !diffs.isEmpty else { return nil }
+            return Double(diffs.reduce(0, +)) / Double(diffs.count)
+        }
+
+        // Desviación estándar poblacional — qué tan parejo juegas ese tipo de hoyo (bajo = consistente).
+        func stdDev(forPar par: Int) -> Double? {
+            let diffs = diffsByPar[par] ?? []
+            guard diffs.count > 1, let mean = average(forPar: par) else { return nil }
+            let variance = diffs.reduce(0.0) { $0 + pow(Double($1) - mean, 2) } / Double(diffs.count)
+            return variance.squareRoot()
+        }
+    }
+
+    static func stats(for rounds: [RoundResultFile]) -> Stats {
+        var s = Stats()
+        s.matchesCounted = rounds.count
+        for round in rounds {
+            guard let yo = round.players.first,
+                  let course = CourseCatalog.all.first(where: { $0.id == round.courseId }) else { continue }
+            let holesByNumber = Dictionary(uniqueKeysWithValues: course.holes.map { ($0.number, $0) })
+
+            for (holeStr, gross) in yo.scores {
+                guard let holeNum = Int(holeStr), let hole = holesByNumber[holeNum] else { continue }
+                let diff = gross - hole.par
+                s.counts.add(diff: diff)
+                s.diffsByPar[hole.par, default: []].append(diff)
+            }
+
+            s.oyesWins += round.oyesWinsByAlias?[yo.alias] ?? 0
+
+            // Dinero — individual y parejas por separado, se muestran los dos.
+            for line in round.lines {
+                if line.scope == "individual" { s.moneyIndividual += line.totalMoney }
+                else if line.scope == "parejas" { s.moneyParejas += line.totalMoney }
+            }
+
+            for opp in round.players where opp.alias != yo.alias {
+                for (holeStr, oppGross) in opp.scores {
+                    guard let holeNum = Int(holeStr), let hole = holesByNumber[holeNum],
+                          let yoGross = yo.scores[holeStr] else { continue }
+                    let strokeCount = MatchManager.distributedStrokes(
+                        total: abs(opp.strokesVsBase), hole: hole.number,
+                        startHole: round.startHole, holes: course.holes)
+                    guard strokeCount > 0.001 else { continue }
+                    let yoReceives = opp.strokesVsBase < 0  // negativo = él me da el golpe a mí
+                    let rawResult = Self.result(yoGross: Double(yoGross), oppGross: Double(oppGross))
+
+                    if yoReceives {
+                        let adjResult = Self.result(yoGross: Double(yoGross) - strokeCount, oppGross: Double(oppGross))
+                        if rawResult == .loss, adjResult == .win {
+                            s.receiveDecidedWin += 1
+                        } else if rawResult == .loss, adjResult == .tie {
+                            s.receiveDecidedTie += 1
+                        } else {
+                            s.receiveNoFactor += 1
+                        }
+                    } else {
+                        s.giveTotal += 1
+                        if rawResult == .win || rawResult == .tie { s.giveWinOrTie += 1 }
+                    }
+                }
+            }
+        }
+        return s
+    }
+
+    static func result(yoGross: Double, oppGross: Double) -> HoleResult {
+        if yoGross < oppGross - 0.001 { return .win }
+        if yoGross > oppGross + 0.001 { return .loss }
+        return .tie
+    }
+}
+
+// Promedio, desviación estándar y porcentajes (estadísticas de la v2).
+// Acumulado = promedio de las rondas cerradas ± desviación estándar (poblacional, igual que "vs. par por tipo de hoyo");
+// la desviación necesita al menos 2 rondas. "Este match" = la última ronda cerrada. Solo cuentan rondas CERRADAS.
+
+extension MyHistoryData {
+    struct Spread: Equatable {
+        let mean: Double
+        let std: Double?     // nil con una sola ronda
+    }
+
+    static func spread(_ values: [Double]) -> Spread? {
+        guard !values.isEmpty else { return nil }
+        let mean = values.reduce(0, +) / Double(values.count)
+        guard values.count > 1 else { return Spread(mean: mean, std: nil) }
+        let variance = values.reduce(0.0) { $0 + pow($1 - mean, 2) } / Double(values.count)
+        return Spread(mean: mean, std: variance.squareRoot())
+    }
+
+    /// % de los hoyos de UNA ronda que fueron de ese resultado (nil si la ronda no tiene hoyos).
+    static func percent(_ counts: ScoreCounts, _ keyPath: KeyPath<ScoreCounts, Int>) -> Double? {
+        guard counts.total > 0 else { return nil }
+        return Double(counts[keyPath: keyPath]) / Double(counts.total) * 100
+    }
+
+    /// Promedio y desviación del NÚMERO de hoyos de ese resultado por ronda (no porcentual).
+    static func countSpread(rounds: [RoundResultFile], _ keyPath: KeyPath<ScoreCounts, Int>) -> Spread? {
+        spread(rounds.compactMap { figures(for: $0) }.filter { $0.counts.total > 0 }.map { Double($0.counts[keyPath: keyPath]) })
+    }
+
+    /// Promedio y desviación (en %) de ese resultado a lo largo de las rondas.
+    static func percentSpread(rounds: [RoundResultFile], _ keyPath: KeyPath<ScoreCounts, Int>) -> Spread? {
+        spread(rounds.compactMap { figures(for: $0) }.compactMap { percent($0.counts, keyPath) })
+    }
+
+    /// Promedio y desviación de golpes o putts por nueve / 18 (solo rondas con ese nueve completo).
+    static func figureSpread(rounds: [RoundResultFile], _ keyPath: KeyPath<RoundFigures, Int?>) -> Spread? {
+        spread(rounds.compactMap { figures(for: $0) }.compactMap { $0[keyPath: keyPath] }.map(Double.init))
+    }
+
+    /// Dinero de UNA ronda cerrada: individual, parejas y total.
+    static func money(for round: RoundResultFile) -> (individual: Int, parejas: Int, total: Int) {
+        var individual = 0, parejas = 0
+        for line in round.lines {
+            if line.scope == "individual" { individual += line.totalMoney }
+            else if line.scope == "parejas" { parejas += line.totalMoney }
+        }
+        return (individual, parejas, individual + parejas)
+    }
+}
+
 #if DEBUG
 #Preview("MyHistoryV2 · rondas de muestra") {
     MyHistoryV2(sampleRounds: HistorySamplesV2.rounds)
