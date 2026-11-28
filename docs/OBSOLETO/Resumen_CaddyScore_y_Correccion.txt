@@ -1,3 +1,4 @@
+// OBSOLETO (28-nov-2026): fragmento viejo de Swift, ya no es recurso de la app. Se conserva por historial.
 // MatchManager.swift
 
 import Foundation

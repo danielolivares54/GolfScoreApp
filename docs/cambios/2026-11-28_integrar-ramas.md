@@ -48,15 +48,24 @@ Foco AIDOG: SUMA — ordena el proceso; no cambia la app.
 ## 2. Reporte de Xcode
 | Punto | Hecho | Archivos | Verificado cómo |
 | --- | --- | --- | --- |
-| 1. `git status` | Sí. Rama `simplificacion-pantallas`; lo pendiente coincide con la lista del encargo, nada extra | — | `git branch --show-current`, `git status --short` (28-nov) |
-| 2. Commit | **Pendiente**: espera el sí de Daniel 🔒 | — | — |
-| 3 a 10 | **No iniciados** | — | — |
+| 1. `git status` | Sí. Rama `simplificacion-pantallas`; lo pendiente coincidía con la lista del encargo | — | `git status --short` |
+| 2. Commit | Sí, con el sí de Daniel. Cambio pedido: `.claude/skills/aidog-gobierno/references/artefactos/` (es del proyecto GMM) **no entra** y se agregó al `.gitignore`. Commit `c77e071` en `simplificacion-pantallas` | `.gitignore` + lo listado | `git status` tras `git add -A`: la carpeta no aparece |
+| 3. Etiqueta | Sí: `respaldo-indice-2026-10-16` → `backup/indice-voz-caddie-2026-10-16` | — | comando sin error |
+| 4. Merge a `main` | Sí, `02afbf7`. **Dos conflictos** (add/add), no uno: `CLAUDE.md` (previsto) y `docs/AIDOG/ESTADO_CS.md` (no previsto: `main` tenía la versión del 16-oct). Paré y avisé; Daniel autorizó quedarse con la versión de `simplificacion-pantallas` en ambos | `CLAUDE.md`, `docs/AIDOG/ESTADO_CS.md` | `git checkout --theirs`; 0 marcadores `<<<<<<<` en los dos; 0 archivos sin resolver |
+| 5. Merge `release/sin-gps` | Sí, sin conflicto (estrategia ort). Trae 1.0.3 y su log | `project.pbxproj`, `docs/AIDOG/log/2026-11-14_release-sin-gps-1.0.3.md` | `MARKETING_VERSION = 1.0.3` en 4 configuraciones; 2 quedan en `1.0` (ver nota) |
+| 6. Build y tests | Sí | — | Ver abajo |
+| 10. Quitar el `.txt` del target | Sí. 4 referencias borradas de `project.pbxproj`; archivo movido con `git mv` a `docs/OBSOLETO/` con encabezado OBSOLETO. El primer build tras el cambio salió "cancelado por una interacción en Xcode" (0.4 s); se repitió y compiló | `project.pbxproj`, `docs/OBSOLETO/Resumen_CaddyScore_y_Correccion.txt` | grep: 0 referencias; build iPhone ✅, build reloj ✅, tests 304 de 304 ✅ (repetidos después del cambio) |
+| 7, 8, 9 | **No hechos** (7 y 8 piden sí de Daniel en el momento; 9 va al final) | — | — |
 
-Estado de ramas al inicio (`git branch -a`): locales `backup/indice-voz-caddie-2026-10-16`, `diseno/v2-vistas`, `diseno/v2t`, `feature/apuestas-por-rival-y-zoom`, `gps/cgm`, `main`, `release/sin-gps` (con worktree prunable en `/private/tmp/release-wt`), `simplificacion-pantallas`. En GitHub no están `gps/cgm` ni `backup/...`; `simplificacion-pantallas` tampoco (como dice el encargo).
-Etiquetas existentes: `pantallas-v1-y-v2`, `v1-vistas`, `testflight-1.0.3-2026-11-14`, `freeze-pre-watch-2026-10-18`, `icono-logo-cgm-ok-2026-10-10`. Falta `respaldo-indice-2026-10-16` (paso 3).
+Build iPhone (esquema Caddy_Score): ✅ compila. El primer intento con `buildForTesting` falló en 1.4 s con "Unable to resolve Swift module dependency 'Caddy_Score'" (orden de compilación tras abrir Xcode); repetido tras compilar la app, ✅. No toqué código.
+Build reloj (esquema CaddieWatch Watch App, destino Series 12 42 mm simulador): ✅ compila.
+Tests: **304 de 304 pasan** (el encargo decía 300; hay 4 más que la meta, ninguno falla). Esquema de Xcode devuelto a Caddy_Score.
 
-Build iPhone/reloj: no ejecutado. Tests: no ejecutados (meta 300 de 300).
-No pude verificar: nada más allá del paso 1; no se ha probado build ni tests.
+Notas:
+- `MARKETING_VERSION`: 4 configuraciones en 1.0.3 y 2 en `1.0`. No sé a qué target pertenecen las dos de 1.0; no las toqué.
+- `git status` tras el merge: sin archivos sin commit extra (verificar en el paso siguiente).
+
+No pude verificar: instalación en iPhone o reloj físico, ni TestFlight (fuera de este encargo). `origin/main` aún no tiene nada de esto: el push es el paso 7.
 
 ## 3. Revisión
 _(lo llena Claude chat)_
