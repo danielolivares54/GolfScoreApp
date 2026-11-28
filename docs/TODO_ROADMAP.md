@@ -2,6 +2,16 @@
 
 2026-11-11 · Daniel Olivares · Estado de lo pendiente, en el orden en que se mencionó. Nada de esto está construido.
 
+**Desde el 28-nov-2026 es la única lista de pendientes** (antes también había decisiones abiertas en `docs/AIDOG/ESTADO_CS.md`; se pasaron aquí).
+
+## Decisiones abiertas (venían de ESTADO_CS)
+
+- [ ] Valores y símbolos de cada unidad del catálogo.
+- [ ] Lista completa de unidades manuales.
+- [ ] Reglas de Oyes en par 3 (ver también "Regla de Oyes" abajo).
+- [ ] Birdie/eagle en gross o en neto.
+- [ ] ¿Falta algo de "reconfigurar apuestas" después de Medal, Skins, Zapato y el tag por match? Daniel confirma o lo cierra.
+
 ## Distribución
 
 - [ ] **Instalar la app en otras personas** (hoy solo TestFlight interno, grupo "DO & friends"). Definir: grupo externo de TestFlight (requiere revisión de Apple en el primer build), cuántas personas, y qué ven al abrir la app la primera vez.
@@ -9,6 +19,7 @@
 
 ## Roadmap
 
+- [ ] **GPS — forma de trabajo (28-nov):** sin rama larga; interruptor `gpsEnabled` apagado y cambios cortos `cambio/…-gps-…` integrados a `main`. Paquete `Packages/CaddieGPS` (aún sin conectar a la app).
 - [ ] **GPS para marcar el campo** (trazar hoyos, tees y greens de un campo nuevo).
 - [ ] **GPS: distancias por hoyo** (a green, frente, centro, fondo; hoy solo hay la distancia del tee elegido en la tarjeta).
 - [ ] **Agente de reglas** (USGA y reglas locales): preguntar una regla y que conteste con la regla oficial y la local del campo. Punto de partida: `docs/REGLAS_LOCALES_CGM.md`.

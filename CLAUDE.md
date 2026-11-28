@@ -21,6 +21,14 @@ Este proyecto y todas sus ramas usan el skill de AIDOG (`.claude/skills/aidog-go
      spec del reloj y se descubrió que el proyecto real es este. Si falta contexto, el brief
      de esa sesión está en docs/BRIEF_DESDE_PROTOTIPO_CADDIE_WATCH.md. -->
 
+## Un archivo por cambio (desde 28-nov-2026)
+
+- Cada cambio vive en un solo archivo `docs/cambios/AAAA-MM-DD_tema.md` (regla y plantilla en `docs/cambios/README.md`).
+  Ese archivo es también la entrada de log de AIDOG. No crees PROMPT_, REPORTE_ ni REVISION_ aparte.
+- Solo haces encargos con `Estado: APROBADO`. Tu parte es la sección "2. Reporte de Xcode" del mismo archivo.
+- `main` es la única rama vigente; cada cambio en `cambio/AAAA-MM-DD-tema`, se integra y se borra con confirmación de Daniel.
+- La v1 y la v2 de pantallas están en la etiqueta `pantallas-v1-y-v2`; no la muevas ni la borres.
+
 ## Trabajo en curso: experiencia del reloj durante el match
 
 Antes de tocar el reloj (target `CaddieWatch Watch App`, `WatchShared/`), lee:

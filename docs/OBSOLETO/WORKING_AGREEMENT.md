@@ -1,3 +1,5 @@
+> **OBSOLETO (28-nov-2026).** Describía un MVP con Codex, servidor y base de datos que no existen; ramas `codex/`. Las reglas vigentes están en `CLAUDE.md` y `docs/cambios/README.md`. Se conserva como historia.
+
 # Working Agreement (SSOT-Aligned)
 
 Project: Caddie V2T Digital Scorecard (MVP)

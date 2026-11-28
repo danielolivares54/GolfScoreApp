@@ -1,3 +1,5 @@
+> **OBSOLETO (28-nov-2026).** Lista de recuperación de octubre; sus puntos quedaron cubiertos por la Vista v2 y las pruebas. Se conserva como historia.
+
 # Recovery Checklist (Fuente: chat)
 
 ## Bloque 1 - Setup strokes
