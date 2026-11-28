@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Flujo de pantallas — antes y después (brief de simplificación)</title>
+<style>
+  :root{--bg:#F6F3EC;--line:#E3DFD2;--ink:#1C2321;--muted:#6E6A5C;--green:#3F6B4A;--red:#A8462F;--blue:#2F4FA0;--gold:#9A7418}
+  *{box-sizing:border-box}
+  body{margin:0;padding:28px;background:#ECE8DC;font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;color:var(--ink);display:flex;gap:28px;align-items:flex-start}
+  .panel{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;width:880px}
+  h1{margin:0 0 4px;font-size:22px}.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .root{background:var(--green);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;font-size:18px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+  .root small{font-weight:600;font-size:12px;opacity:.9}
+  .bar{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+  .bar span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .n{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.35}
+  .n b{font-size:14px}
+  .n .ch{margin-top:4px;color:var(--muted);font-size:12px}
+  .n .ch div:before{content:"↳ ";color:#999}
+  .tag{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;letter-spacing:.03em}
+  .del{border-color:var(--red);background:#FBEFEA}.del .tag{background:var(--red);color:#fff}
+  .new{border-color:var(--green);background:#EDF4EE}.new .tag{background:var(--green);color:#fff}
+  .chg{border-color:var(--gold);background:#FBF5E6}.chg .tag{background:var(--gold);color:#fff}
+  .zoom{border-left:4px solid var(--blue)}
+  .leg{display:flex;gap:12px;font-size:12px;margin-top:12px;color:var(--muted);flex-wrap:wrap}
+  .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #999}
+  .sec{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+  .wide{grid-column:1/3}
+</style></head><body>
+
+<!-- ANTES -->
+<div class="panel">
+  <h1>ANTES · flujo actual (leído del código)</h1>
+  <div class="sub">Desde el hoyo se abren 10 hojas y un diálogo. Barra azul a la izquierda = hoja de zoom/detalle.</div>
+  <div class="root">HOYO <small>pantalla de inicio · captura</small></div>
+  <div class="bar"><span>Tarjeta</span><span>Unidades</span><span>🎙 Mic</span><span>Reglas/Notas</span><span>Resultado</span></div>
+  <div class="bar"><span>● Auditoría</span><span>Skins*</span><span>⚙ Setup</span><span>🕘 Historial</span><span>🏁 Cerrar</span><span>chip Apuestas</span></div>
+
+  <div class="sec">Corregir datos</div>
+  <div class="grid">
+    <div class="n"><b>Tarjeta</b><div class="ch"><div>Corregir hoyo (CorrectionSheet)</div><div>Contraste → Corregir hoyo</div></div></div>
+    <div class="n"><b>Auditoría</b><div class="ch"><div>Corregir hoyo (CorrectionSheet)</div></div></div>
+    <div class="n"><b>Mic (dictar)</b><div class="ch"><div>Lectura "qué llevo / cómo vamos"</div><div>Contraste / Corregir hoyo tras "por qué"</div></div></div>
+    <div class="n"><b>Unidades</b> y <b>Reglas/Notas</b><div class="ch"><div>dos hojas separadas</div></div></div>
+  </div>
+
+  <div class="sec">Dinero y resultados</div>
+  <div class="grid">
+    <div class="n"><b>Resultado</b> (marcador + $ + total)<div class="ch"><div>Detalle del match (pantalla completa)</div><div>Log de unidades</div></div></div>
+    <div class="n zoom"><b>Detalle del match</b><div class="ch"><div>Hoyo por hoyo (zoom F9/B9)</div><div>Tarjeta Carry</div><div>Editar apuesta</div><div>Log de unidades</div></div></div>
+    <div class="n"><b>Apuestas</b> (chip del hoyo)<div class="ch"><div>Switches por match</div></div></div>
+    <div class="n"><b>Skins</b>*<div class="ch"><div>solo si está encendido</div></div></div>
+  </div>
+
+  <div class="sec">Configuración e historial</div>
+  <div class="grid">
+    <div class="n"><b>Setup</b><div class="ch"><div>Directorio</div><div>Catálogo</div><div>Hub de apuestas</div><div>Editar apuesta</div><div>Historial</div></div></div>
+    <div class="n"><b>Historial</b><div class="ch"><div>Mis estadísticas</div></div></div>
+  </div>
+  <div class="leg">Dinero visible en 3 sitios: chips del Hoyo ("−$300"), Resultado ($ y total), Detalle del match.</div>
+</div>
+
+<!-- DESPUÉS -->
+<div class="panel">
+  <h1>DESPUÉS · flujo del brief</h1>
+  <div class="sub">Lo quitado de la vista sigue a un toque. Verde = nuevo o movido · amarillo = cambia · rojo = se elimina.</div>
+  <div class="root">HOYO <small>barra de 4 + semáforo + ⋯</small></div>
+  <div class="bar"><span>Tarjeta</span><span>Unidades</span><span>🎙 Mic</span><span>Resultado</span><span style="border-color:var(--green)">● semáforo → Tarjeta</span><span style="border-color:var(--green)">⋯</span></div>
+
+  <div class="sec">Corregir datos</div>
+  <div class="grid">
+    <div class="n chg"><b>Tarjeta</b><span class="tag">ÚNICO LUGAR</span><div class="ch"><div>Corregir hoyo (CorrectionSheet)</div><div>Contraste (también lo abre el Mic)</div><div>⚠ necesita marcar el hoyo con faltantes</div></div></div>
+    <div class="n del"><b>Auditoría</b><span class="tag">SE ELIMINA</span><div class="ch"><div>su semáforo pasa a abrir la Tarjeta</div></div></div>
+    <div class="n"><b>Mic (dictar)</b><div class="ch"><div>Lectura</div><div>Contraste / Corregir (sin cambios)</div></div></div>
+    <div class="n chg"><b>Unidades</b><span class="tag">+ NOTAS</span><div class="ch"><div>la nota del hoyo se abre desde aquí</div><div>⚠ ¿y las Reglas locales de la cancha?</div></div></div>
+  </div>
+
+  <div class="sec">Dinero y resultados (3 pasos)</div>
+  <div class="grid">
+    <div class="n chg"><b>Resultado</b><span class="tag">SOLO MARCADOR</span><div class="ch"><div>F9 · B9 con presiones · Match · Unid</div><div>"Al hoyo 14 · B9" grande</div><div>sin columna $ ni total</div></div></div>
+    <div class="n zoom chg"><b>Detalle del match</b><span class="tag">AQUÍ VA EL $</span><div class="ch"><div>cada apuesta con su dinero</div><div>Editar apuesta · Carry · Unidades</div></div></div>
+    <div class="n zoom new wide"><b>Hoyo por hoyo</b><span class="tag">+ EL PORQUÉ</span><div class="ch"><div>"ganas por tu stroke" · "abre presión" (línea nueva por hoyo)</div></div></div>
+  </div>
+
+  <div class="sec">Dentro de "⋯"</div>
+  <div class="grid">
+    <div class="n new"><b>Setup</b> · <b>Historial</b> · <b>Apuestas</b> · <b>Skins*</b> · <b>Cerrar ronda</b><span class="tag">AGRUPADOS</span><div class="ch"><div>Setup → Directorio, Catálogo, Hub, Editar apuesta</div><div>Historial → Mis estadísticas</div></div></div>
+    <div class="n new"><b>Reloj</b><span class="tag">+ INDICADOR</span><div class="ch"><div>"● iPhone / Sin iPhone" fijo</div></div></div>
+  </div>
+  <div class="leg"><span><i style="background:#FBEFEA;border-color:#A8462F"></i>se elimina</span><span><i style="background:#FBF5E6;border-color:#9A7418"></i>cambia</span><span><i style="background:#EDF4EE;border-color:#3F6B4A"></i>nuevo / movido</span><span><i style="border-left:4px solid #2F4FA0"></i>zoom / detalle</span></div>
+</div>
+</body></html>

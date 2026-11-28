@@ -19,6 +19,34 @@ struct BetTemplate: Identifiable, Codable, Equatable {
     // duelo IND mueve ±1 el strokeVsBase del rival en el directorio para el próximo match.
     // Default true — los casos de "no cambio" son la excepción, no la regla.
     var carryMatchEnabled: Bool = true
+    // Botones del refresh de B9 que la plantilla ofrece en Resultados (Doble B9 = b9MultiplierAvailable).
+    var carryB9Available: Bool = true
+    var adjust50Available: Bool = true
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, vueltaValue, presionValue, matchValue, unitValue, puttsEnabled, puttsBetMode,
+             puttsBetUnits, b9MultiplierAvailable, carryMatchEnabled, carryB9Available, adjust50Available
+    }
+}
+
+extension BetTemplate {
+    // Las plantillas guardadas antes de estos campos no los traen: se leen como "disponible".
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        vueltaValue = try c.decode(Int.self, forKey: .vueltaValue)
+        presionValue = try c.decode(Int.self, forKey: .presionValue)
+        matchValue = try c.decode(Int.self, forKey: .matchValue)
+        unitValue = try c.decode(Int.self, forKey: .unitValue)
+        puttsEnabled = try c.decode(Bool.self, forKey: .puttsEnabled)
+        puttsBetMode = try c.decode(PuttsBetMode.self, forKey: .puttsBetMode)
+        puttsBetUnits = try c.decode(Int.self, forKey: .puttsBetUnits)
+        b9MultiplierAvailable = try c.decode(Bool.self, forKey: .b9MultiplierAvailable)
+        carryMatchEnabled = try c.decodeIfPresent(Bool.self, forKey: .carryMatchEnabled) ?? true
+        carryB9Available = try c.decodeIfPresent(Bool.self, forKey: .carryB9Available) ?? true
+        adjust50Available = try c.decodeIfPresent(Bool.self, forKey: .adjust50Available) ?? true
+    }
 }
 
 // MARK: - BetTemplateStore
@@ -151,6 +179,86 @@ final class BetDefinitionStore: ObservableObject {
     init() {
         load()
         if entries.isEmpty { seedDefaults() }
+        ensurePuttsTag()
+        ensurePairTagOn()
+        ensureOyesPairOn()
+        ensureZapatoTag()
+        ensureMedalAndSkinsTags()
+    }
+
+    // Medal y Skins: apuestas calculadas entre jugadores, en unidades. Nacen APAGADAS (cambian el dinero de toda la ronda
+    // cuando se juegan): se prenden en el catálogo y ahí se les pone cuántas unidades valen.
+    static let medalTag = "MEDAL"
+    static let skinsTag = "SKIN"
+
+    private func ensureMedalAndSkinsTags() {
+        var changed = false
+        if !entries.contains(where: { $0.tag == Self.medalTag }) {
+            entries.append(BetDefinition(tag: Self.medalTag, name: "Medal", type: .individual, mode: .calculado, units: 1,
+                                         description: "Golpes de la vuelta menos strokes: gana el menor neto", isEnabled: false))
+            changed = true
+        }
+        if !entries.contains(where: { $0.tag == Self.skinsTag }) {
+            entries.append(BetDefinition(tag: Self.skinsTag, name: "Skins", type: .individual, mode: .calculado, units: 1,
+                                         description: "Menor neto del hoyo contra todos; si empatan se acumula", isEnabled: false))
+            changed = true
+        }
+        if changed { save() }
+    }
+
+    // "Oyes Parejas" ya no sale en el catálogo: si las parejas juegan Oyes, se parte de como se reportaron en la tarjeta
+    // (mejor puesto de cada lado). Un catálogo guardado con ese tag apagado se vuelve a encender para que no quede apagado
+    // sin forma de reactivarlo; el interruptor "Oyes" de cada pareja sigue ahí.
+    private func ensureOyesPairOn() {
+        guard let idx = entries.firstIndex(where: { $0.tag == "OYESP" }), !entries[idx].isEnabled else { return }
+        entries[idx].isEnabled = true
+        save()
+    }
+
+    // Zapato: unidad calculada que se gana al ganar todos los Oyes de la ronda. "Vale" se edita en el catálogo.
+    static let zapatoTag = "ZAP"
+
+    // Catálogos guardados antes de existir el tag no lo traen — se agrega (encendido) sin tocar el resto.
+    private func ensureZapatoTag() {
+        guard !entries.contains(where: { $0.tag == Self.zapatoTag }) else { return }
+        entries.append(BetDefinition(tag: Self.zapatoTag, name: "Zapato", type: .individual, mode: .calculado, units: 1,
+                                     description: "Ganar todos los Oyes"))
+        save()
+    }
+
+    // "Match Parejas" ya no se apaga: un catálogo guardado con ese tag apagado (que hacía que las parejas definidas no contaran)
+    // se vuelve a encender, y si falta se agrega.
+    private func ensurePairTagOn() {
+        if let idx = entries.firstIndex(where: { $0.tag == "PAIR" }) {
+            guard !entries[idx].isEnabled else { return }
+            entries[idx].isEnabled = true
+        } else {
+            entries.append(BetDefinition(tag: "PAIR", name: "Match Parejas", type: .parejas, mode: .manual, units: 1, description: "Manual"))
+        }
+        save()
+    }
+
+    // Tag de la apuesta de putts. Encendido = apuesta abierta, "Vale" = precio en unidades,
+    // puttsScope = F9 / B9 / 18. Nace APAGADO: los putts del usuario siempre se registran como
+    // estadística; solo con el tag encendido se piden y se auditan los de los demás.
+    static let puttsTag = "PUTTS"
+
+    private static func defaultPuttsDefinition() -> BetDefinition {
+        BetDefinition(tag: puttsTag, name: "Putts", type: .individual, mode: .calculado, units: 2,
+                      description: "Menos putts en el alcance", isEnabled: false, puttsScope: .hole18)
+    }
+
+    // Catálogos guardados antes de existir el tag no lo traen — se agrega (apagado) sin tocar el resto.
+    private func ensurePuttsTag() {
+        guard !entries.contains(where: { $0.tag == Self.puttsTag }) else { return }
+        entries.append(Self.defaultPuttsDefinition())
+        save()
+    }
+
+    func setPuttsScope(_ def: BetDefinition, scope: PuttsBetMode) {
+        guard let idx = entries.firstIndex(where: { $0.id == def.id }) else { return }
+        entries[idx].puttsScope = scope
+        save()
     }
 
     func upsert(_ def: BetDefinition) {
@@ -168,6 +276,13 @@ final class BetDefinitionStore: ObservableObject {
         save()
     }
 
+    /// Skins: los skins del segundo nueve valen el doble.
+    func setDoublesOnB9(_ def: BetDefinition, _ value: Bool) {
+        guard let idx = entries.firstIndex(where: { $0.id == def.id }) else { return }
+        entries[idx].doublesOnB9 = value
+        save()
+    }
+
     func setUnits(_ def: BetDefinition, units: Int) {
         guard let idx = entries.firstIndex(where: { $0.id == def.id }) else { return }
         entries[idx].units = max(1, units)
@@ -177,6 +292,34 @@ final class BetDefinitionStore: ObservableObject {
     func remove(_ def: BetDefinition) {
         entries.removeAll { $0.id == def.id }
         save()
+    }
+
+    /// Tags que trae la app: se pueden apagar y cambiar de valor, pero no se borran ni se renombran
+    /// (las reglas de cálculo dependen de ellos). Las unidades que crea el usuario sí.
+    /// Unidades que son solo individuales por su propia regla (no cuentan en las parejas salvo que su definición diga otra cosa).
+    static let individualOnlyTags: Set<String> = [skinsTag, puttsTag, medalTag]
+
+    func setCountsInPairs(_ def: BetDefinition, _ value: Bool) {
+        guard let idx = entries.firstIndex(where: { $0.id == def.id }) else { return }
+        entries[idx].countsInPairsOverride = value
+        save()
+    }
+
+    static let builtInTags: Set<String> = ["BIRD", "EAG", "ALB", "HIO", "B18", "3P", "HO", "OYES", "PAIR", "OYESP", puttsTag, zapatoTag, "MEDAL", "SKIN"]
+
+    func isBuiltIn(_ def: BetDefinition) -> Bool { Self.builtInTags.contains(def.tag.uppercased()) }
+
+    func rename(_ def: BetDefinition, name: String) {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, !isBuiltIn(def), let idx = entries.firstIndex(where: { $0.id == def.id }) else { return }
+        entries[idx].name = clean
+        save()
+    }
+
+    /// Borra una unidad creada por el usuario (las incluidas con la app no se borran).
+    func removeCustom(_ def: BetDefinition) {
+        guard !isBuiltIn(def) else { return }
+        remove(def)
     }
 
     // Mismo patrón que PlayerDirectoryStore/BetTemplateStore: 3 letras del nombre + contador si colisiona.
@@ -242,7 +385,7 @@ struct BetDefinitionEditorView: View {
         store.entries.filter { $0.type == .individual }.sorted { $0.name < $1.name }
     }
     private var parejasDefs: [BetDefinition] {
-        store.entries.filter { $0.type == .parejas }.sorted { $0.name < $1.name }
+        store.entries.filter { $0.type == .parejas && $0.tag != "PAIR" }.sorted { $0.name < $1.name }
     }
 
     // Sin NavigationStack/toolbar propios — vive embebido como una de las dos páginas de
@@ -263,8 +406,12 @@ struct BetDefinitionEditorView: View {
                 Section("Individual") {
                     ForEach(individualDefs) { def in row(def) }
                 }
-                Section("Parejas") {
-                    ForEach(parejasDefs) { def in row(def) }
+                // El concepto "Parejas" ya no existe en el catálogo: lo que está activo aquí cuenta igual en individual y
+                // en pareja. Esta sección solo aparece si quedaron unidades viejas de ese tipo, para poder apagarlas o borrarlas.
+                if !parejasDefs.isEmpty {
+                    Section("Parejas (anteriores)") {
+                        ForEach(parejasDefs) { def in row(def) }
+                    }
                 }
             }
         }
@@ -305,6 +452,20 @@ struct BetDefinitionEditorView: View {
                     .font(.system(size: 15))
                     .foregroundColor(.secondary)
             }
+            // Apuesta de putts: alcance F9 / B9 / 18. Encendida = apuesta abierta (se piden y
+            // auditan los putts de todos); apagada = solo se registran los míos como estadística.
+            if def.tag == BetDefinitionStore.puttsTag {
+                Picker("Alcance", selection: Binding(
+                    get: { def.puttsScope ?? .hole18 },
+                    set: { store.setPuttsScope(def, scope: $0) }
+                )) {
+                    Text("F9").tag(PuttsBetMode.f9)
+                    Text("B9").tag(PuttsBetMode.b9)
+                    Text("18").tag(PuttsBetMode.hole18)
+                    Text("Vuelta").tag(PuttsBetMode.byRound)
+                }
+                .pickerStyle(.segmented)
+            }
         }
         .padding(.vertical, 8)
         .opacity(def.isEnabled ? 1.0 : 0.45)
@@ -326,7 +487,6 @@ private struct BetDefinitionNewView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var store = BetDefinitionStore.shared
     @State private var name: String = ""
-    @State private var type: BetType = .individual
     @State private var units: Int = 1
 
     var body: some View {
@@ -335,10 +495,6 @@ private struct BetDefinitionNewView: View {
                 Section("Nueva unidad manual") {
                     TextField("Nombre (ej. Sandy Par)", text: $name)
                         .font(.system(size: 17))
-                    Picker("Tipo", selection: $type) {
-                        Text("Individual").tag(BetType.individual)
-                        Text("Parejas").tag(BetType.parejas)
-                    }
                     Stepper("Vale \(units) \(units == 1 ? "unidad" : "unidades")", value: $units, in: 1...20)
                 }
                 Text("Las unidades nuevas siempre son manuales — se registran con un toque en cancha, no se detectan solas del score.")
@@ -352,7 +508,7 @@ private struct BetDefinitionNewView: View {
                     Button("Guardar") {
                         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
                         let tag = store.suggestTag(forName: cleanName)
-                        store.upsert(BetDefinition(tag: tag, name: cleanName, type: type, mode: .manual, units: units, description: "Manual"))
+                        store.upsert(BetDefinition(tag: tag, name: cleanName, type: .individual, mode: .manual, units: units, description: "Manual"))
                         dismiss()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -443,10 +599,10 @@ struct BetSetupSheet: View {
         }
         .onAppear { syncFromManager() }
         .sheet(item: $editingTemplate) { tpl in
-            BetTemplateEditView(template: tpl)
+            BetTemplateEditView(template: tpl, matchManager: matchManager)
         }
         .sheet(isPresented: $showingNewTemplate) {
-            BetTemplateEditView(template: nil)
+            BetTemplateEditView(template: nil, matchManager: matchManager)
         }
     }
 
@@ -612,6 +768,8 @@ private struct BetTemplateEditView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var store = BetTemplateStore.shared
     let template: BetTemplate?
+    // Para propagar los valores editados al match en curso (ver save()).
+    let matchManager: MatchManager
 
     @State private var name = ""
     @State private var vueltaText = ""
@@ -623,6 +781,8 @@ private struct BetTemplateEditView: View {
     @State private var puttsBetUnitsText = ""
     @State private var b9MultiplierAvailable = true
     @State private var carryMatchEnabled = true
+    @State private var carryB9Available = true
+    @State private var adjust50Available = true
 
     var body: some View {
         NavigationStack {
@@ -643,18 +803,15 @@ private struct BetTemplateEditView: View {
                     TextField("Match", text: $matchText).keyboardType(.numberPad)
                     TextField("Unidad", text: $unitText).keyboardType(.numberPad)
                 }
-                Section("Putts") {
-                    Toggle("Apuesta de putts", isOn: $puttsEnabled)
-                    if puttsEnabled {
-                        Picker("Modo", selection: $puttsBetMode) {
-                            Text("18 hoyos").tag(PuttsBetMode.hole18)
-                            Text("Por vuelta").tag(PuttsBetMode.byRound)
-                        }
-                        TextField("Unidades de putts", text: $puttsBetUnitsText).keyboardType(.numberPad)
-                    }
+                // La apuesta de putts (encendida, precio y alcance F9/B9/18) vive en el tag PUTTS
+                // del Catálogo, no en la plantilla. Los valores guardados aquí se conservan tal cual.
+                Section("Refresh de B9") {
+                    Toggle("Carry", isOn: $carryB9Available)
+                    Toggle("Ajuste 50", isOn: $adjust50Available)
+                    Text("Solo los que estén prendidos salen como botón en Resultados, una vez jugado el F9. Doble B9 siempre está disponible.")
+                        .font(.system(size: 11)).foregroundColor(.secondary)
                 }
                 Section("Otros ajustes") {
-                    Toggle("Multiplicador en B9 disponible", isOn: $b9MultiplierAvailable)
                     Toggle("Ajusta stroke entre rondas", isOn: $carryMatchEnabled)
                     Text("Si se apaga, el ganador del B9 no mueve el stroke del rival para el próximo match.")
                         .font(.system(size: 11)).foregroundColor(.secondary)
@@ -689,6 +846,8 @@ private struct BetTemplateEditView: View {
                     puttsBetUnitsText = "\(template.puttsBetUnits)"
                     b9MultiplierAvailable = template.b9MultiplierAvailable
                     carryMatchEnabled = template.carryMatchEnabled
+                    carryB9Available = template.carryB9Available
+                    adjust50Available = template.adjust50Available
                 }
             }
         }
@@ -707,9 +866,14 @@ private struct BetTemplateEditView: View {
             puttsBetMode: puttsBetMode,
             puttsBetUnits: Int(puttsBetUnitsText) ?? 0,
             b9MultiplierAvailable: b9MultiplierAvailable,
-            carryMatchEnabled: carryMatchEnabled
+            carryMatchEnabled: carryMatchEnabled,
+            carryB9Available: carryB9Available,
+            adjust50Available: adjust50Available
         )
         store.upsert(tpl)
+        // Los valores de la plantilla se copian al match al elegirla — sin esto, editar el monto
+        // (ej. 100 → 50) no cambiaba el match en curso. Recalcula todo con el valor nuevo.
+        matchManager.refreshBetValues(fromTemplate: tpl)
         dismiss()
     }
 }

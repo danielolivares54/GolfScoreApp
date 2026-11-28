@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Caddie Score — Antes y después de la simplificación (17-nov-2026)</title>
+<style>
+  @page { size: 1400px 960px; margin: 0 }
+  *{box-sizing:border-box}
+  body{margin:0;background:#ECE8DC;font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;color:#1C2321}
+  .page{width:1400px;height:960px;padding:34px 44px;page-break-after:always;overflow:hidden;position:relative}
+  h1{margin:0 0 4px;font-size:30px} h2{margin:0 0 4px;font-size:26px}
+  .sub{color:#6E6A5C;font-size:15px;margin-bottom:14px}
+  .row{display:flex;gap:30px;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:6px}
+  .tag{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px;align-self:flex-start}
+  .antes{background:#E6DFCB;color:#5E584C}.desp{background:#3F6B4A;color:#fff}.igual{background:#D9D6CC;color:#444}
+  img{height:780px;width:auto;border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,.22);background:#fff}
+  img.m{height:700px}
+  .notes{width:380px;background:#fff;border-radius:14px;padding:16px 18px;font-size:14.5px;line-height:1.5}
+  .notes h3{margin:0 0 6px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#555}
+  .notes ul{margin:0 0 12px;padding-left:18px}.notes li{margin-bottom:5px}
+  .del{color:#A8462F;font-weight:700}.add{color:#3F6B4A;font-weight:700}.warn{color:#9A7418;font-weight:700}
+  .none{width:340px;height:300px;border:2px dashed #b9b3a0;border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#6E6A5C;font-size:14px}
+  table{border-collapse:collapse;font-size:14px;background:#fff;border-radius:10px;overflow:hidden}
+  td,th{padding:7px 12px;border-bottom:1px solid #E3DFD2;text-align:left;vertical-align:top}th{background:#F6F3EC;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .foot{position:absolute;bottom:14px;left:44px;font-size:12px;color:#8a8472}
+</style></head><body>
+
+<!-- PORTADA -->
+<div class="page">
+  <h1>Caddie Score · Antes y después de la simplificación</h1>
+  <div class="sub">17-nov-2026 · para revisión de Daniel · detalle completo en <b>REPORTE.md</b></div>
+  <div class="row" style="gap:40px">
+    <div class="notes" style="width:560px">
+      <h3>Qué contiene este archivo</h3>
+      <ul>
+        <li><b>Hoyo</b> — antes y después</li>
+        <li><b>Unidades → Reglas / Notas</b> — después (la pestaña salió de la barra)</li>
+        <li><b>Resultado</b> — antes y después, y a letra XX Large</li>
+        <li><b>Hoyo por hoyo</b> y <b>log de unidades</b> — después (agregan una línea)</li>
+        <li><b>Sin cambios</b> — Tarjeta, Detalle del match, Contraste, Dictar</li>
+        <li><b>Pendientes marcados</b> — lo que el encargo no cubría o no pude probar</li>
+      </ul>
+      <h3>Cómo se tomaron</h3>
+      <ul>
+        <li>Renders de <b>Xcode Preview</b> con la ronda demo, en el canvas de <b>iPhone 18 Pro</b> (no iPhone 16 ni SE).</li>
+        <li>El "antes" es de los renders que tomé <b>antes de cambiar código</b>; solo existe del Hoyo, Resultado y Detalle.</li>
+        <li>No son capturas de la app en marcha: ningún toque se probó en vivo.</li>
+      </ul>
+      <h3>Verificación</h3>
+      <ul><li>Build iPhone y reloj: compilan.</li><li>Tests: <b>293 de 293</b> (los 291 de antes + 2 nuevos).</li><li>Sin commit.</li></ul>
+    </div>
+    <div class="notes" style="width:600px">
+      <h3>Resumen de cambios</h3>
+      <table>
+        <tr><th>Pantalla</th><th>Se quita</th><th>Se agrega</th></tr>
+        <tr><td>Hoyo</td><td>4 íconos arriba, chip "Apuestas", pestaña Reglas/Notas</td><td>Menú "⋯"; barra de 4</td></tr>
+        <tr><td>Unidades</td><td>—</td><td>Botón "Reglas / Notas ›"</td></tr>
+        <tr><td>Auditoría</td><td><b>La pantalla completa</b></td><td>El semáforo abre la Tarjeta</td></tr>
+        <tr><td>Resultado</td><td>Columna $ y total en curso</td><td>Columna Match; "Al hoyo N · B9 en juego"</td></tr>
+        <tr><td>Hoyo por hoyo</td><td>—</td><td>Una línea con el porqué por hoyo</td></tr>
+        <tr><td>Log de unidades</td><td>—</td><td>Dice quién hizo la unidad</td></tr>
+        <tr><td>Reloj</td><td>—</td><td>Indicador "● iPhone" / "● Sin iPhone"</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 1. HOYO -->
+<div class="page">
+  <h2>1 · Hoyo</h2>
+  <div class="sub">Pantalla de inicio. Todo lo que se quitó de la vista sigue a un toque.</div>
+  <div class="row">
+    <div class="col"><span class="tag antes">Antes</span><img src="REVISION_ANTES/1_hoyo_actual.png"></div>
+    <div class="col"><span class="tag desp">Después</span><img src="capturas/01_hoyo_iphone18pro.png"></div>
+    <div class="notes">
+      <h3>Se quita</h3>
+      <ul>
+        <li><span class="del">Íconos</span> Skins, Setup, Historial y Cerrar ronda de arriba</li>
+        <li><span class="del">Chip "Apuestas"</span> de la tira de rivales</li>
+        <li><span class="del">Pestaña Reglas/Notas</span> de la barra</li>
+      </ul>
+      <h3>Se agrega</h3>
+      <ul>
+        <li><span class="add">Botón "⋯"</span>: Setup, Historial, Skins (si está activo), Apuestas de la ronda y Cerrar ronda (con su confirmación)</li>
+        <li>Barra de 4: Tarjeta · Unidades · Mic · Resultado</li>
+        <li>El semáforo ("Putts DAN") ahora abre la <b>Tarjeta</b></li>
+      </ul>
+      <h3>Marcado</h3>
+      <ul>
+        <li><span class="warn">Los chips de rivales siguen mostrando dinero</span> ("−$300"); el encargo no los toca.</li>
+        <li>El menú "⋯" abierto <b>no se pudo capturar</b> (captura 02).</li>
+        <li>El semáforo ya no dice <i>cuál</i> hoyo está incompleto.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 2. UNIDADES / NOTAS -->
+<div class="page">
+  <h2>2 · Unidades → Reglas / Notas</h2>
+  <div class="sub">La pestaña salió de la barra; la hoja de Notas es la misma, ahora se abre desde Unidades.</div>
+  <div class="row">
+    <div class="col"><span class="tag antes">Antes</span><div class="none">No tomé captura de la hoja Unidades antes del cambio.<br><br>Era igual, sin el botón "Reglas / Notas" al final. La nota se abría desde la pestaña de la barra (ver "Antes" del Hoyo).</div></div>
+    <div class="col"><span class="tag desp">Después · Unidades</span><img class="m" src="capturas/05_unidades_iphone18pro.png"></div>
+    <div class="col"><span class="tag desp">Después · Notas</span><img class="m" src="capturas/06_notas_iphone18pro.png"></div>
+    <div class="notes" style="width:300px">
+      <h3>Se agrega</h3>
+      <ul><li><span class="add">"Reglas / Notas ›"</span> al final de Unidades; abre la misma <code>NoteSheetV2</code>.</li></ul>
+      <h3>Se conserva</h3>
+      <ul><li>La nota del hoyo <b>y</b> las Reglas locales de la cancha (la hoja ya tenía las dos).</li></ul>
+      <h3>Marcado</h3>
+      <ul><li>La unidades de la captura salen vacías: el catálogo del preview no tiene manuales activas.</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- 3. RESULTADO -->
+<div class="page">
+  <h2>3 · Resultado</h2>
+  <div class="sub">Marcador y presiones; el dinero queda en el Detalle del match.</div>
+  <div class="row">
+    <div class="col"><span class="tag antes">Antes</span><img class="m" src="REVISION_ANTES/3_resultado_actual.png"></div>
+    <div class="col"><span class="tag desp">Después</span><img class="m" src="capturas/09_resultado_iphone18pro.png"></div>
+    <div class="col"><span class="tag desp">Después · letra XX Large</span><img class="m" src="capturas/16_resultado_xxl_iphone18pro.png"></div>
+    <div class="notes" style="width:310px">
+      <h3>Se quita</h3>
+      <ul><li><span class="del">Columna $</span></li><li><span class="del">Tarjeta del total en curso</span> (+$1225)</li><li>"después de N hoyos"</li></ul>
+      <h3>Se agrega</h3>
+      <ul><li><span class="add">Columna Match</span> (F9 + B9)</li><li><span class="add">"Al hoyo 18 · B9 en juego"</span> en grande</li></ul>
+      <h3>Marcado</h3>
+      <ul>
+        <li><span class="warn">Todavía hay dinero:</span> "vuelta $50 · presión $50 · match $50 · unidad $25" en cada fila y "Carry +$100". El encargo no pedía quitarlos.</li>
+        <li>A XX Large y XXX Large los encabezados quedan en una línea y separados (corregí dos cortes: "MATC/H" y "UNI/D").</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 4. HOYO POR HOYO -->
+<div class="page">
+  <h2>4 · Hoyo por hoyo (zoom de un match)</h2>
+  <div class="sub">Una línea con el porqué debajo de cada hoyo. Contra ROB: F9 +2, el 10 se gana por tu stroke, el 12 es empate, el 13 se gana 6 a 7.</div>
+  <div class="row">
+    <div class="col"><span class="tag antes">Antes</span><div class="none">No tomé captura del zoom antes del cambio.<br><br>Era la misma tabla (H · DAN · ROB · Res · Acum) sin la línea de texto bajo cada hoyo.</div></div>
+    <div class="col"><span class="tag desp">Después · ROB B9</span><img class="m" src="capturas/12_hoyo_por_hoyo_rob_b9_iphone18pro.png"></div>
+    <div class="col"><span class="tag desp">Después · pareja</span><img class="m" src="capturas/13_hoyo_por_hoyo_pareja_iphone18pro.png"></div>
+    <div class="notes" style="width:320px">
+      <h3>Se agrega</h3>
+      <ul><li><span class="add">Línea del porqué</span>: "Ganas por tu stroke", "Empate 9 a 9", "Ganas 6 a 7", "…Vas 2 arriba: abre presión"</li></ul>
+      <h3>Marcado</h3>
+      <ul>
+        <li><span class="warn">En parejas no hay porqué</span> (solo una nota): la mejor bola y los strokes por pareja no salen directo de los datos.</li>
+        <li>No comparte código con la voz del reloj (que quedó intacta); su texto tiene otro formato.</li>
+        <li>F9 vs ROB: captura 11.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 5. LOG DE UNIDADES -->
+<div class="page">
+  <h2>5 · Log de unidades</h2>
+  <div class="sub">Dice quién hizo la unidad y qué te deja.</div>
+  <div class="row">
+    <div class="col"><span class="tag antes">Antes</span><div class="none" style="height:200px">Cada línea decía, por ejemplo:<br><b>"DAN pierde unidad (−1) · Birdie vs FER"</b><br><br>(Sin captura de antes.)</div></div>
+    <div class="col"><span class="tag desp">Después</span><img class="m" src="capturas/14_log_unidades_fer_iphone18pro.png"></div>
+    <div class="notes" style="width:430px">
+      <h3>Se agrega</h3>
+      <ul><li><span class="add">"H14 FER birdie → pierdes 1"</span>: quién la hizo y el efecto sobre ti.</li></ul>
+      <h3>Marcado</h3>
+      <ul>
+        <li><span class="warn">Quién la hizo se deduce del signo</span> de las unidades (positiva = tuya, negativa = del rival): los datos no traen al autor. Falla si alguna unidad del catálogo tuviera valor negativo (no verificado).</li>
+        <li>Los Oyes salen como "FER rank 3 vs 1 → pierdes 1".</li><li>Corregí que "H14" se partía en dos líneas a letra XX Large.</li>
+        <li>El desplegable "Unidades" del Detalle del match sigue con el formato viejo ("H14 · DAN · Birdie (−1)").</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 6. SIN CAMBIOS -->
+<div class="page">
+  <h2>6 · Pantallas sin cambios (para comparar)</h2>
+  <div class="sub">Tarjeta (destino del semáforo) · hoja de corrección · Contraste · Dictar el hoyo · Detalle del match.</div>
+  <div class="row" style="gap:18px">
+    <div class="col"><span class="tag igual">Tarjeta</span><img class="m" style="height:640px" src="capturas/03_tarjeta_destino_semaforo_iphone18pro.png"></div>
+    <div class="col"><span class="tag igual">Corrección</span><img class="m" style="height:640px" src="capturas/04_correccion_desde_tarjeta_iphone18pro.png"></div>
+    <div class="col"><span class="tag igual">Contraste</span><img class="m" style="height:640px" src="capturas/07_contraste_iphone18pro.png"></div>
+    <div class="col"><span class="tag igual">Dictar</span><img class="m" style="height:640px" src="capturas/08_dictar_iphone18pro.png"></div>
+    <div class="col"><span class="tag igual">Detalle del match</span><img class="m" style="height:640px" src="capturas/10_detalle_match_rob_iphone18pro.png"></div>
+  </div>
+  <div class="foot">La hoja de corrección ahora vive en TarjetaV2.swift (antes dentro de AuditV2.swift, que se borró); no cambió.</div>
+</div>
+
+<!-- 7. PENDIENTES -->
+<div class="page">
+  <h2>7 · Lo que falta y lo que hay que decidir</h2>
+  <div class="row" style="gap:30px">
+    <div class="notes" style="width:640px">
+      <h3>Capturas que faltan (3 de 18)</h3>
+      <ul>
+        <li><b>02 · Menú "⋯" abierto</b> — el menú del sistema no sale en un render estático.</li>
+        <li><b>17 y 18 · Reloj conectado / sin iPhone</b> (42 mm) — el preview del reloj no compila por un texto muy largo que ya existía (<code>ContentView.swift:228</code>). Recomendación: partirlo en 2–3 partes (3 líneas) y se toman.</li>
+      </ul>
+      <h3>No probado</h3>
+      <ul>
+        <li>Toques reales: semáforo → Tarjeta, "⋯", Unidades → Reglas / Notas.</li>
+        <li>iPhone 16 / SE; letra AX1 o mayor; el reloj corriendo.</li>
+        <li>Abrir el proyecto en Xcode tras la edición manual del pbxproj (15-nov).</li>
+      </ul>
+    </div>
+    <div class="notes" style="width:640px">
+      <h3>Decisiones tuyas</h3>
+      <ul>
+        <li>¿Quito el dinero que queda en <b>Resultado</b> ("vuelta $50 · …", "Carry +$100")?</li>
+        <li>¿Quito el dinero de los <b>chips del Hoyo</b>?</li>
+        <li>¿La Tarjeta debe <b>marcar el hoyo con faltantes</b> ahora que no hay Auditoría?</li>
+        <li>¿Parto el texto del reloj para tomar 17 y 18?</li>
+        <li>¿Hago commit? (nada hecho)</li>
+      </ul>
+      <h3>Verificación contra la demo</h3>
+      <ul><li>Contra ROB: F9 <b>+2</b>; H10 "<b>Ganas por tu stroke</b>"; H12 empate; H13 "<b>Ganas 6 a 7</b>" — con 2 pruebas automáticas.</li></ul>
+    </div>
+  </div>
+</div>
+</body></html>

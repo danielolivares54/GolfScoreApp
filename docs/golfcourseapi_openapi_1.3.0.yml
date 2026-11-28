@@ -1,0 +1,787 @@
+openapi: 3.0.0
+info:
+  title: GolfCourseAPI
+  description: |
+    An API service that provides golf course data to clients, including
+    course name, location, tee box data, course rating and slope rating.
+
+    ## Changelog
+
+    GolfCourseAPI follows [semantic versioning](https://semver.org). Additive,
+    backwards-compatible changes bump the minor version and never require you to
+    change your integration; the `/v1` path prefix changes only on a breaking
+    change. This changelog is also published at
+    [golfcourseapi.com/changelog](https://golfcourseapi.com/changelog).
+
+    ### 1.3.0 — 2026-10-06
+
+    - Added `GET /v1/proximity`, which returns the courses within a radius of a
+      latitude/longitude point, nearest first, each with its `distance` from that
+      point. `radius` is in miles or kilometres (`unit=mi` or `unit=km`) and is
+      capped at 50 mi / 80 km; `limit` caps the result count at 25. Courses we
+      have no coordinates for are never returned. Requires a `pro` or
+      `enterprise` subscription.
+
+    ### 1.2.0 — 2026-09-24
+
+    - Added `meters` to each hole in `tees` in the response from
+      `GET /v1/courses/{id}`: the hole's length in meters, alongside the existing
+      `yardage`. It is populated for courses whose scorecards are published in
+      meters and omitted everywhere else, so treat it as optional and keep using
+      `yardage` as the length that is always present.
+
+    ### 1.1.0 — 2026-09-13
+
+    - Added `location.latitude` and `location.longitude` to the responses from
+      `GET /v1/search` and `GET /v1/courses/{id}`. Both are decimal degrees and
+      read-only, and both are omitted for the small number of courses we have no
+      coordinates for, so treat them as optional.
+
+    ### 1.0.0
+
+    - Initial public release.
+  version: 1.3.0
+servers:
+  - url: https://api.golfcourseapi.com/
+paths:
+  /v1/search:
+    get:
+      summary: Search for a golf course
+      description: >
+        This endpoint allows clients to search for a golf course based on 
+        either the course name or the club name. (The service will return
+        the most relevant matches first.) Results carry only a count of tee
+        boxes per grouping; request an individual course by id to get the
+        full tee box data.
+      security:
+        - BearerAuth: []
+        - ApiKeyAuth: []
+      operationId: getCoursesBySearch
+      parameters:
+        - in: query
+          name: search_query
+          required: true
+          description: >
+            The search term used to retrieve a given golf course or golf club.
+            Partial names are supported by default (see `fuzzy_match`).
+          schema:
+            type: string
+            example: pinehurst
+        - in: query
+          name: fuzzy_match
+          required: false
+          description: >
+            When true (the default), the search performs fuzzy substring
+            matching, so partial terms like "hurst" or "pine" will match
+            "Pinehurst Golf Course". Set to false to use whole-word
+            full-text matching instead.
+          schema:
+            type: boolean
+            default: true
+            example: true
+      responses:
+        '200':
+          description: Successful get request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseSearch'
+        '401':
+          $ref:  '#/components/responses/UnauthorizedError'
+  /v1/proximity:
+    get:
+      summary: Find golf courses near a location
+      description: >
+        Returns the golf courses within `radius` of the given point, nearest
+        first, up to `limit` results. Distance is the great-circle distance
+        from the point to the course's `location.latitude` and
+        `location.longitude`, reported in `distance` in the requested `unit`.
+        Courses we have no coordinates for are never returned. Results use the
+        same condensed shape as `/v1/search`; request an individual course by
+        id to get the full tee box data.
+
+
+        Requires a `pro` or `enterprise` subscription; requests from users on
+        the free tier receive a `403 Forbidden` response.
+      security:
+        - BearerAuth: []
+        - ApiKeyAuth: []
+      operationId: getCoursesByProximity
+      parameters:
+        - in: query
+          name: latitude
+          required: true
+          description: Latitude of the search point, in decimal degrees.
+          schema:
+            type: number
+            format: double
+            minimum: -90
+            maximum: 90
+            example: 36.6103
+        - in: query
+          name: longitude
+          required: true
+          description: Longitude of the search point, in decimal degrees.
+          schema:
+            type: number
+            format: double
+            minimum: -180
+            maximum: 180
+            example: -88.3148
+        - in: query
+          name: radius
+          required: false
+          description: >
+            How far from the point to search, in `unit`. Must be greater than
+            zero and no more than 50 when `unit` is `mi`, or 80 when `unit` is
+            `km`.
+          schema:
+            type: number
+            format: double
+            exclusiveMinimum: true
+            minimum: 0
+            maximum: 80
+            default: 10
+            example: 25
+        - in: query
+          name: unit
+          required: false
+          description: >
+            The unit for both `radius` and the `distance` of each result:
+            `mi` for miles or `km` for kilometres.
+          schema:
+            type: string
+            enum: [mi, km]
+            default: mi
+            example: mi
+        - in: query
+          name: limit
+          required: false
+          description: The maximum number of courses to return.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 25
+            default: 10
+            example: 10
+      responses:
+        '200':
+          description: Successful get request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseProximity'
+        '401':
+          $ref:  '#/components/responses/UnauthorizedError'
+        '403':
+          $ref:  '#/components/responses/ForbiddenError'
+        '422':
+          description: One or more query parameters failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    additionalProperties:
+                      type: string
+                    example:
+                      latitude: must be provided
+                      radius: must be no more than 50 mi
+  /v1/courses:
+    post:
+      summary: Create a new golf course
+      description: >
+        Create a new golf course. Requires a `pro` or `enterprise`
+        subscription; requests from users on the free tier receive a
+        `403 Forbidden` response. The creation is recorded in an audit log
+        attributed to the authenticated user.
+      security:
+        - BearerAuth: []
+        - ApiKeyAuth: []
+      operationId: createCourse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+      responses:
+        '201':
+          description: Created a new golf course
+          headers:
+            Location:
+              description: URL of the newly created course
+              schema:
+                type: string
+                example: /v1/courses/7k2m9qb4
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  course:
+                    $ref: '#/components/schemas/Course'
+        '401':
+          $ref:  '#/components/responses/UnauthorizedError'
+        '403':
+          $ref:  '#/components/responses/ForbiddenError'
+        '422':
+          $ref:  '#/components/responses/ValidationError'
+  /v1/courses/{id}:
+    get:
+      summary: Get golf course
+      description: >
+        This resource represents an individual golf course in the system.
+        Each golf course is identified by an opaque 8-character `id` such as
+        `7k2m9qb4`, drawn from the lowercase alphabet
+        `0123456789abcdefghjkmnpqrstvwxyz` (the digits plus a-z excluding
+        `i`, `l`, `o` and `u`). Ids are case-insensitive on input and always
+        returned in lowercase. Numeric ids are not accepted.
+      security:
+        - BearerAuth: []
+        - ApiKeyAuth: []
+      operationId: getCourseById
+      parameters:
+        - name: id
+          in: path
+          description: Golf Course ID
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 8
+            pattern: '^[0-9abcdefghjkmnpqrstvwxyz]{8}$'
+            example: 7k2m9qb4
+      responses:
+        '200':
+          description: Successful get request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '401':
+          $ref:  '#/components/responses/UnauthorizedError'
+    patch:
+      summary: Update a golf course
+      description: >
+        Partially update an existing golf course. Only the fields included
+        in the request body are changed; omitted fields (or fields set to
+        `null`) are left unchanged. Requires a `pro` or `enterprise`
+        subscription; requests from users on the free tier receive a
+        `403 Forbidden` response. If the course is modified by another
+        request between your read and your update, the API responds with
+        `409 Conflict` — refetch the course and retry. Every change is
+        recorded in an audit log attributed to the authenticated user.
+      security:
+        - BearerAuth: []
+        - ApiKeyAuth: []
+      operationId: updateCourseById
+      parameters:
+        - name: id
+          in: path
+          description: Golf Course ID
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 8
+            pattern: '^[0-9abcdefghjkmnpqrstvwxyz]{8}$'
+            example: 7k2m9qb4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseUpdateInput'
+      responses:
+        '200':
+          description: Updated the golf course
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  course:
+                    $ref: '#/components/schemas/Course'
+        '401':
+          $ref:  '#/components/responses/UnauthorizedError'
+        '403':
+          $ref:  '#/components/responses/ForbiddenError'
+        '404':
+          $ref:  '#/components/responses/NotFoundError'
+        '409':
+          $ref:  '#/components/responses/EditConflictError'
+        '422':
+          $ref:  '#/components/responses/ValidationError'
+  /v1/healthcheck:
+    get:
+      summary: Healthcheck
+      description: >
+        This endpoint returns the current status of the API service, 
+        including whether the API is available and the environment
+        and version hash of the current version.
+      responses:
+        '200':
+          description: Healthcheck returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Healthcheck"  
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        Preferred. Send your API key as a bearer token in the Authorization
+        header, e.g. `Authorization: Bearer <your API key>`.
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: >
+        Legacy. Send the Authorization header value as `Key <your API key>`.
+        Still supported for existing integrations.
+  schemas:
+    Healthcheck:
+      type: object
+      properties:
+        status:
+          type: string
+        system_info:
+          type: object
+          properties:
+            environment: 
+              type: string
+            version: 
+              type: string
+      example:
+        status: available
+        system_info: 
+          type: object
+          properties:
+            environment: production
+            version: e91c89471337e4f938928da49c072d0cad0ec176
+    Course:
+      type: object
+      properties:
+        id:
+          type: string
+          description: >
+            Opaque 8-character course identifier. Always lowercase on output;
+            accepted case-insensitively on input.
+          minLength: 8
+          maxLength: 8
+          pattern: '^[0-9abcdefghjkmnpqrstvwxyz]{8}$'
+          example: 7k2m9qb4
+        club_name:
+          type: string
+          example: Murray Golf Club
+        course_name:
+          type: string
+          example: Course No. 1
+        scorecard_url:
+          type: string
+          description: URL to the course's online scorecard. Omitted when not set.
+          example: https://example.com/scorecards/course-no-1.pdf
+        location:
+          type: object
+          properties:
+            address:
+              type: string
+              example: 124 Golf Course Lane, Murray, KY 42071, USA
+            city:
+              type: string
+              example: Murray
+            state:
+              type: string
+              example: KY
+            country:
+              type: string
+              example: United States
+            latitude:
+              type: number
+              format: double
+              description: >
+                Latitude in decimal degrees. Read-only, sourced from our course
+                data pipeline. Omitted for the small number of courses we have
+                no coordinates for.
+              example: 36.6103
+            longitude:
+              type: number
+              format: double
+              description: >
+                Longitude in decimal degrees. Read-only, sourced from our course
+                data pipeline. Omitted for the small number of courses we have
+                no coordinates for.
+              example: -88.3148
+        tees:
+          type: object
+          properties:
+            female:
+              type: array
+              items:
+                $ref: '#/components/schemas/TeeBox'
+            male:
+              type: array
+              items:
+                $ref: '#/components/schemas/TeeBox'
+    CourseInput:
+      type: object
+      required:
+        - club_name
+        - course_name
+        - tees
+      properties:
+        club_name:
+          type: string
+          example: Murray Golf Club
+        course_name:
+          type: string
+          example: Course No. 1
+        scorecard_url:
+          type: string
+          example: https://example.com/scorecards/course-no-1.pdf
+        location:
+          type: object
+          properties:
+            address:
+              type: string
+              example: 124 Golf Course Lane, Murray, KY 42071, USA
+            city:
+              type: string
+              example: Murray
+            state:
+              type: string
+              example: KY
+            country:
+              type: string
+              example: United States
+        tees:
+          type: object
+          description: >
+            Tee boxes grouped by gender. At least one tee box must be
+            provided.
+          properties:
+            female:
+              type: array
+              items:
+                $ref: '#/components/schemas/TeeBox'
+            male:
+              type: array
+              items:
+                $ref: '#/components/schemas/TeeBox'
+    CourseUpdateInput:
+      type: object
+      description: >
+        All fields are optional. Only the fields included in the request
+        are updated; omitted fields keep their current values.
+      properties:
+        club_name:
+          type: string
+          example: Murray Golf Club
+        course_name:
+          type: string
+          example: Course No. 1
+        scorecard_url:
+          type: string
+          example: https://example.com/scorecards/course-no-1.pdf
+        location:
+          type: object
+          properties:
+            address:
+              type: string
+              example: 124 Golf Course Lane, Murray, KY 42071, USA
+            city:
+              type: string
+              example: Murray
+            state:
+              type: string
+              example: KY
+            country:
+              type: string
+              example: United States
+        tees:
+          type: object
+          description: >
+            Tee boxes grouped by gender. When provided, replaces the
+            course's full set of tee boxes.
+          properties:
+            female:
+              type: array
+              items:
+                $ref: '#/components/schemas/TeeBox'
+            male:
+              type: array
+              items:
+                $ref: '#/components/schemas/TeeBox'
+    CourseSearch:
+      type: object
+      properties:
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseSummary'
+          example:
+            - id: 7k2m9qb4
+              club_name: Lubbock Country Club
+              course_name: Lubbock Country Club
+              location:
+                address: 124 Golf Course Lane, Murray, KY 42071, USA
+                latitude: 36.6103
+                longitude: -88.3148
+              tees:
+                male: 4
+                female: 3
+    CourseSummary:
+      type: object
+      description: >
+        The condensed form of a course returned by search. It carries the
+        same identifying and location fields as `Course`, but summarises the
+        tee boxes as a count per grouping rather than embedding each tee box
+        and its holes. Fetch `/v1/courses/{id}` for the full tee box data.
+      properties:
+        id:
+          type: string
+          example: 7k2m9qb4
+        club_name:
+          type: string
+          example: Murray Golf Club
+        course_name:
+          type: string
+          example: Course No. 1
+        scorecard_url:
+          type: string
+          description: URL to the course's online scorecard. Omitted when not set.
+          example: https://example.com/scorecards/course-no-1.pdf
+        location:
+          type: object
+          properties:
+            address:
+              type: string
+              example: 124 Golf Course Lane, Murray, KY 42071, USA
+            city:
+              type: string
+              example: Murray
+            state:
+              type: string
+              example: KY
+            country:
+              type: string
+              example: United States
+            latitude:
+              type: number
+              format: double
+              description: >
+                Latitude in decimal degrees. Read-only, sourced from our course
+                data pipeline. Omitted for the small number of courses we have
+                no coordinates for.
+              example: 36.6103
+            longitude:
+              type: number
+              format: double
+              description: >
+                Longitude in decimal degrees. Read-only, sourced from our course
+                data pipeline. Omitted for the small number of courses we have
+                no coordinates for.
+              example: -88.3148
+        tees:
+          type: object
+          description: >
+            The number of tee boxes in each grouping.
+          additionalProperties:
+            type: integer
+          example:
+            male: 4
+            female: 3
+    CourseProximity:
+      type: object
+      properties:
+        courses:
+          type: array
+          description: Courses within the radius, nearest first.
+          items:
+            $ref: '#/components/schemas/CourseProximityResult'
+          example:
+            - id: 7k2m9qb4
+              club_name: Murray Country Club
+              course_name: Murray Country Club
+              location:
+                address: 124 Golf Course Lane, Murray, KY 42071, USA
+                city: Murray
+                state: KY
+                country: United States
+                latitude: 36.6103
+                longitude: -88.3148
+              tees:
+                male: 4
+                female: 3
+              distance: 1.42
+        unit:
+          type: string
+          enum: [mi, km]
+          description: The unit of each result's `distance`, echoed from the request.
+          example: mi
+    CourseProximityResult:
+      allOf:
+        - $ref: '#/components/schemas/CourseSummary'
+        - type: object
+          properties:
+            distance:
+              type: number
+              format: double
+              description: >
+                Great-circle distance from the search point to the course, in
+                the requested `unit`, rounded to two decimal places.
+              example: 1.42
+    TeeBox:
+      type: object
+      properties:
+        tee_name:
+          type: string
+          example: Blue
+        course_rating:
+          type: number
+          format: float
+          example: 75.7
+        slope_rating:
+          type: integer
+          example: 132
+        total_yards:
+          type: integer
+          example: 6348
+        total_meters: 
+          type: integer
+          example: 5805
+        number_of_holes: 
+          type: integer
+          example: 18
+        par_total: 
+          type: integer
+          example: 73
+        holes:
+          $ref: '#/components/schemas/ArrayOfHoles'
+    ArrayOfHoles:
+      type: array
+      items:
+        type: object
+        properties: 
+          par:
+            type: integer
+          yardage:
+            type: integer
+          meters:
+            type: integer
+          handicap:
+            type: integer
+      example: 
+        - par: 4
+          yardage: 484
+          handicap: 9
+        - par: 3
+          yardage: 189
+          handicap: 17
+        - par: 5
+          yardage: 587
+          handicap: 2
+        - par: 4
+          yardage: 484
+          handicap: 9
+        - par: 3
+          yardage: 189
+          handicap: 17
+        - par: 5
+          yardage: 587
+          handicap: 2
+        - par: 4
+          yardage: 484
+          handicap: 9
+        - par: 3
+          yardage: 189
+          handicap: 17
+        - par: 5
+          yardage: 587
+          handicap: 2
+    Metadata:
+      type: object
+      properties:
+        current_page:
+          type: integer
+        page_size:
+          type: integer
+        first_page:
+          type: integer
+        last_page:
+          type: integer
+        total_records:
+          type: integer
+  responses:
+    UnauthorizedError:
+      description: API key is missing or invalid
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+            example: Bearer
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: API key is missing or invalid
+    ForbiddenError:
+      description: >
+        The account is not activated, or its subscription tier does not
+        allow this action (a `pro` or `enterprise` subscription is
+        required).
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: your user account doesn't have the necessary permissions to access this resource
+    NotFoundError:
+      description: >
+        No course with the given id was found, or the id is not a valid course
+        id. Malformed ids are rejected as not found rather than as a validation
+        error.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: the requested resource could not be found
+    EditConflictError:
+      description: The course was modified by another request; retry the update
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: unable to update the record due to an edit conflict, please try again
+    ValidationError:
+      description: The request body failed validation
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                additionalProperties:
+                  type: string
+                example:
+                  club_name: must be provided
+                  tees: must include at least one tee box
+      
+           

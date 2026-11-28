@@ -114,9 +114,4 @@ enum CatalogoEventosLoader {
         }
     }
 
-    // Evento calculado cuyo regla_diff_par coincide con diffVsPar (golpes brutos - par),
-    // según lo que confirmaste: birdie/eagle se calculan en bruto.
-    static func eventoCalculado(diffVsPar: Int, in catalogo: CatalogoEventos) -> EventoCalculado? {
-        catalogo.eventosCalculados.first { $0.reglaDiffPar.matches(diffVsPar: diffVsPar) }
-    }
 }

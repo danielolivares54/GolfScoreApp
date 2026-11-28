@@ -55,6 +55,16 @@ struct PlayerDirectoryView: View {
                                         Text(entry.alias)
                                             .font(.system(size: 13, weight: .bold))
                                             .foregroundColor(.secondary)
+                                        // Se llena al cerrar cada match: fecha del último juego, strokes de ese match → los del próximo,
+                                        // y el dinero acumulado contra este jugador.
+                                        if let last = entry.lastGameAt {
+                                            Text(lastGameLine(entry, date: last))
+                                                .font(.system(size: 11.5)).foregroundColor(.secondary)
+                                            if entry.lastResult?.hasPrefix(MatchManager.f9ZeroNote) == true {
+                                                Text(MatchManager.f9ZeroNote)
+                                                    .font(.system(size: 11.5, weight: .semibold)).foregroundColor(Color(red: 0.62, green: 0.42, blue: 0.0))
+                                            }
+                                        }
                                     }
                                     Spacer()
                                     VStack(alignment: .trailing, spacing: 2) {
@@ -98,6 +108,17 @@ struct PlayerDirectoryView: View {
 
     private func formatStroke(_ value: Double) -> String {
         abs(value - value.rounded()) < 0.001 ? String(Int(value.rounded())) : String(format: "%.1f", value)
+    }
+
+    /// "Último juego 20 oct · strokes −8 → −7 · acumulado +$425"
+    private func lastGameLine(_ entry: PlayerDirectoryEntry, date: Date) -> String {
+        var parts = ["Último juego " + date.formatted(.dateTime.day().month(.abbreviated))]
+        if let previous = entry.strokeAnt { parts.append("strokes \(formatStroke(previous)) → \(formatStroke(entry.strokesVsBase))") }
+        if let total = entry.accumulatedMxn {
+            let amount = Int(total.rounded())
+            parts.append("acumulado " + (amount >= 0 ? "+$" : "-$") + "\(abs(amount))")
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -149,8 +170,11 @@ private struct PlayerDirectoryEditView: View {
                             Text(tpl.name).tag(tpl.id)
                         }
                     }
-                    TextField("Stroke anterior", text: $strokeAntText)
-                        .keyboardType(.decimalPad)
+                    HStack {
+                        TextField("Stroke anterior", text: $strokeAntText)
+                            .keyboardType(.decimalPad)
+                        signToggleButton($strokeAntText)
+                    }
                 }
                 Section("Tees") {
                     TextField("Tee de salida (rival)", text: $opponentTee)
@@ -194,25 +218,29 @@ private struct PlayerDirectoryEditView: View {
                 }
             }
             .sheet(isPresented: $showingLog) {
-                RoundHistoryView(initialPlayerName: entry?.name ?? "Todos")
+                HistorialV2(initialPlayerName: entry?.name ?? "Todos")
             }
         }
     }
 
     // .decimalPad no tiene tecla de signo — sin esto no se puede capturar un stroke negativo
     // ("da golpes", convención SSOT: >0 recibe, <0 da) desde el Directorio.
+    // Con el campo vacío pone el "-" para seguir escribiendo el número (antes no hacía nada y parecía roto).
     private func signToggleButton(_ text: Binding<String>) -> some View {
         Button {
             if text.wrappedValue.hasPrefix("-") {
                 text.wrappedValue.removeFirst()
-            } else if !text.wrappedValue.isEmpty, Double(text.wrappedValue) != 0 {
+            } else if text.wrappedValue.isEmpty || Double(text.wrappedValue) != 0 {
                 text.wrappedValue = "-" + text.wrappedValue
             }
         } label: {
-            Image(systemName: "plusminus.circle.fill")
-                .font(.system(size: 20))
+            Text("+/−")
+                .font(.system(size: 15, weight: .bold))
+                .padding(.horizontal, 10).frame(minHeight: 36)
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.secondary))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Cambiar signo")
     }
 
     private func save() {

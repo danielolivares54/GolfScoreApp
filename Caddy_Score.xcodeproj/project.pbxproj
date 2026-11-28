@@ -7,17 +7,69 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F8057682308BED7100AE2B4F /* VoiceSheetV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057681308BED7100AE2B4F /* VoiceSheetV2.swift */; };
+		F8057683308BED7100AE2B4F /* VoiceSheetV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057681308BED7100AE2B4F /* VoiceSheetV2.swift */; };
+		F8057685308BF01B00AE2B4F /* VoiceHolePipelineV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057684308BF01B00AE2B4F /* VoiceHolePipelineV2.swift */; };
+		F8057686308BF01B00AE2B4F /* VoiceHolePipelineV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057684308BF01B00AE2B4F /* VoiceHolePipelineV2.swift */; };
+		F805768A308BFC5500AE2B4F /* BetSwitchesV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057689308BFC5500AE2B4F /* BetSwitchesV2.swift */; };
+		F805768B308BFC5500AE2B4F /* BetSwitchesV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057689308BFC5500AE2B4F /* BetSwitchesV2.swift */; };
+		F805768D308C02D000AE2B4F /* BetEditV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F805768C308C02D000AE2B4F /* BetEditV2.swift */; };
+		F805768E308C02D000AE2B4F /* BetEditV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F805768C308C02D000AE2B4F /* BetEditV2.swift */; };
+		F8057690308C04D100AE2B4F /* CardReadbackV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F805768F308C04D100AE2B4F /* CardReadbackV2.swift */; };
+		F8057691308C04D100AE2B4F /* CardReadbackV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F805768F308C04D100AE2B4F /* CardReadbackV2.swift */; };
+		F8057693308C085E00AE2B4F /* CardAnswersV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057692308C085E00AE2B4F /* CardAnswersV2.swift */; };
+		F8057694308C085E00AE2B4F /* CardAnswersV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057692308C085E00AE2B4F /* CardAnswersV2.swift */; };
+		F8057696308C0F4100AE2B4F /* PairsNoticeV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057695308C0F4100AE2B4F /* PairsNoticeV2.swift */; };
+		F8057697308C0F4100AE2B4F /* PairsNoticeV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057695308C0F4100AE2B4F /* PairsNoticeV2.swift */; };
+		F8057699308C1D2000AE2B4F /* ContrastV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057698308C1D2000AE2B4F /* ContrastV2.swift */; };
+		F805769A308C1D2000AE2B4F /* ContrastV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8057698308C1D2000AE2B4F /* ContrastV2.swift */; };
+		F808CADB30895E9F00CAB58C /* ContentViewV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAD930895E9F00CAB58C /* ContentViewV2.swift */; };
+		F808CADC30895E9F00CAB58C /* CaddieStyleV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAD830895E9F00CAB58C /* CaddieStyleV2.swift */; };
+		F808CADD30895E9F00CAB58C /* ContentViewV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAD930895E9F00CAB58C /* ContentViewV2.swift */; };
+		F808CADE30895E9F00CAB58C /* CaddieStyleV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAD830895E9F00CAB58C /* CaddieStyleV2.swift */; };
+		F808CAE33089647F00CAB58C /* MatchManager+V2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAE23089647F00CAB58C /* MatchManager+V2.swift */; };
+		F808CAE43089647F00CAB58C /* MatchManager+V2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAE23089647F00CAB58C /* MatchManager+V2.swift */; };
+		F808CAE63089649000CAB58C /* ResultadoV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAE53089649000CAB58C /* ResultadoV2.swift */; };
+		F808CAE73089649000CAB58C /* ResultadoV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAE53089649000CAB58C /* ResultadoV2.swift */; };
+		F808CAED3089691C00CAB58C /* TarjetaV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAEC3089691C00CAB58C /* TarjetaV2.swift */; };
+		F808CAEE3089691C00CAB58C /* TarjetaV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAEC3089691C00CAB58C /* TarjetaV2.swift */; };
+		F808CAF23089716600CAB58C /* MatchDetailDataV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAF13089716600CAB58C /* MatchDetailDataV2.swift */; };
+		F808CAF33089716600CAB58C /* MatchDetailDataV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAF13089716600CAB58C /* MatchDetailDataV2.swift */; };
+		F808CAF5308971AE00CAB58C /* MatchDetailV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAF4308971AE00CAB58C /* MatchDetailV2.swift */; };
+		F808CAF6308971AE00CAB58C /* MatchDetailV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAF4308971AE00CAB58C /* MatchDetailV2.swift */; };
+		F808CAFA308981E700CAB58C /* HoleScreenV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAF9308981E700CAB58C /* HoleScreenV2.swift */; };
+		F808CAFB308981E700CAB58C /* HoleScreenV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAF9308981E700CAB58C /* HoleScreenV2.swift */; };
+		F808CAFD3089863000CAB58C /* EventSheetV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAFC3089863000CAB58C /* EventSheetV2.swift */; };
+		F808CAFE3089863000CAB58C /* EventSheetV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAFC3089863000CAB58C /* EventSheetV2.swift */; };
+		F808CB003089863600CAB58C /* NoteSheetV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAFF3089863600CAB58C /* NoteSheetV2.swift */; };
+		F808CB013089863600CAB58C /* NoteSheetV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CAFF3089863600CAB58C /* NoteSheetV2.swift */; };
+		F808CB083089905B00CAB58C /* SetupV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB073089905B00CAB58C /* SetupV2.swift */; };
+		F808CB093089905B00CAB58C /* SetupV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB073089905B00CAB58C /* SetupV2.swift */; };
+		F808CB0D3089931200CAB58C /* HistorialV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB0C3089931200CAB58C /* HistorialV2.swift */; };
+		F808CB0E3089931200CAB58C /* HistorialV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB0C3089931200CAB58C /* HistorialV2.swift */; };
+		F808CB103089932400CAB58C /* MyHistoryV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB0F3089932400CAB58C /* MyHistoryV2.swift */; };
+		F808CB113089932400CAB58C /* MyHistoryV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB0F3089932400CAB58C /* MyHistoryV2.swift */; };
+		F808CB13308994D900CAB58C /* CatalogoV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB12308994D900CAB58C /* CatalogoV2.swift */; };
+		F808CB14308994D900CAB58C /* CatalogoV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB12308994D900CAB58C /* CatalogoV2.swift */; };
+		F808CB183089993500CAB58C /* SplashMarkV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB173089993500CAB58C /* SplashMarkV2.swift */; };
+		F808CB193089993500CAB58C /* SplashMarkV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB173089993500CAB58C /* SplashMarkV2.swift */; };
 		F82AA8AF304F4871004066B3 /* ScoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82AA8AE304F4871004066B3 /* ScoreManager.swift */; };
 		F82AA8E0304F5E7B004066B3 /* SiriMatchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82AA8DF304F5E7B004066B3 /* SiriMatchManager.swift */; };
 		F82AA8E2304F6029004066B3 /* GolfScoreRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82AA8E1304F6029004066B3 /* GolfScoreRecord.swift */; };
+		F868021F30A676BB00C9A6D7 /* SkinsV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F868021E30A676BB00C9A6D7 /* SkinsV2.swift */; };
+		F868022030A676BB00C9A6D7 /* SkinsV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F868021E30A676BB00C9A6D7 /* SkinsV2.swift */; };
+		F87EB6933085278E004EBE88 /* Resumen_CaddyScore_y_Correccion.txt in Resources */ = {isa = PBXBuildFile; fileRef = F87EB6923085278E004EBE88 /* Resumen_CaddyScore_y_Correccion.txt */; };
+		F88434FE3082E0F80079F3EB /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = F88434FD3082E0F80079F3EB /* Algorithms */; };
 		F8A1001A2F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100102F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift */; };
-		F8A1001B2F43000100A1B2C3 /* Caddy_Score/ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100112F43000100A1B2C3 /* Caddy_Score/ContentView.swift */; };
 		F8A1001C2F43000100A1B2C3 /* Caddy_Score/MatchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100122F43000100A1B2C3 /* Caddy_Score/MatchManager.swift */; };
 		F8A1001D2F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100132F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift */; };
 		F8A1001E2F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100142F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift */; };
 		F8A1001F2F43000100A1B2C3 /* Caddy_Score/EventModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100152F43000100A1B2C3 /* Caddy_Score/EventModels.swift */; };
 		F8A100202F43000100A1B2C3 /* Caddy_Score/Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100162F43000100A1B2C3 /* Caddy_Score/Persistence.swift */; };
 		F8A100342F43000100A1B2C3 /* Caddy_Score/Interpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A100332F43000100A1B2C3 /* Caddy_Score/Interpreter.swift */; };
+		F8E6BFC6308E9ED5002CB995 /* CaddieWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = F8E6BFBC308E9ED4002CB995 /* CaddieWatch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F8E6C0033090A0030000AAA1 /* WatchCardCoordinatorV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E6C0023090A0020000AAA1 /* WatchCardCoordinatorV2.swift */; };
+		F8E6C0033090A0030000AAA2 /* WatchBridgeV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E6C0023090A0020000AAA2 /* WatchBridgeV2.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXBuildRule section */
@@ -34,19 +86,71 @@
 		};
 /* End PBXBuildRule section */
 
+/* Begin PBXContainerItemProxy section */
+		F8E6BFC4308E9ED5002CB995 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F8667F512F413A6400F2F850 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F8E6BFBB308E9ED4002CB995;
+			remoteInfo = "CaddieWatch Watch App";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F8E6BFC7308E9ED5002CB995 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				F8E6BFC6308E9ED5002CB995 /* CaddieWatch Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		F8057681308BED7100AE2B4F /* VoiceSheetV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSheetV2.swift; sourceTree = "<group>"; };
+		F8057684308BF01B00AE2B4F /* VoiceHolePipelineV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceHolePipelineV2.swift; sourceTree = "<group>"; };
+		F8057689308BFC5500AE2B4F /* BetSwitchesV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetSwitchesV2.swift; sourceTree = "<group>"; };
+		F805768C308C02D000AE2B4F /* BetEditV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetEditV2.swift; sourceTree = "<group>"; };
+		F805768F308C04D100AE2B4F /* CardReadbackV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardReadbackV2.swift; sourceTree = "<group>"; };
+		F8057692308C085E00AE2B4F /* CardAnswersV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardAnswersV2.swift; sourceTree = "<group>"; };
+		F8057695308C0F4100AE2B4F /* PairsNoticeV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairsNoticeV2.swift; sourceTree = "<group>"; };
+		F8057698308C1D2000AE2B4F /* ContrastV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrastV2.swift; sourceTree = "<group>"; };
+		F808CACA308953AD00CAB58C /* Caddy_ScoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Caddy_ScoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F808CAD830895E9F00CAB58C /* CaddieStyleV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaddieStyleV2.swift; sourceTree = "<group>"; };
+		F808CAD930895E9F00CAB58C /* ContentViewV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentViewV2.swift; sourceTree = "<group>"; };
+		F808CAE23089647F00CAB58C /* MatchManager+V2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MatchManager+V2.swift"; sourceTree = "<group>"; };
+		F808CAE53089649000CAB58C /* ResultadoV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultadoV2.swift; sourceTree = "<group>"; };
+		F808CAEC3089691C00CAB58C /* TarjetaV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TarjetaV2.swift; sourceTree = "<group>"; };
+		F808CAF13089716600CAB58C /* MatchDetailDataV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchDetailDataV2.swift; sourceTree = "<group>"; };
+		F808CAF4308971AE00CAB58C /* MatchDetailV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchDetailV2.swift; sourceTree = "<group>"; };
+		F808CAF9308981E700CAB58C /* HoleScreenV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoleScreenV2.swift; sourceTree = "<group>"; };
+		F808CAFC3089863000CAB58C /* EventSheetV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventSheetV2.swift; sourceTree = "<group>"; };
+		F808CAFF3089863600CAB58C /* NoteSheetV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteSheetV2.swift; sourceTree = "<group>"; };
+		F808CB073089905B00CAB58C /* SetupV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupV2.swift; sourceTree = "<group>"; };
+		F808CB0C3089931200CAB58C /* HistorialV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorialV2.swift; sourceTree = "<group>"; };
+		F808CB0F3089932400CAB58C /* MyHistoryV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyHistoryV2.swift; sourceTree = "<group>"; };
+		F808CB12308994D900CAB58C /* CatalogoV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogoV2.swift; sourceTree = "<group>"; };
+		F808CB173089993500CAB58C /* SplashMarkV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashMarkV2.swift; sourceTree = "<group>"; };
 		F82AA8AE304F4871004066B3 /* ScoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreManager.swift; sourceTree = "<group>"; };
 		F82AA8DF304F5E7B004066B3 /* SiriMatchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriMatchManager.swift; sourceTree = "<group>"; };
 		F82AA8E1304F6029004066B3 /* GolfScoreRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GolfScoreRecord.swift; sourceTree = "<group>"; };
 		F8667F592F413A6400F2F850 /* Caddy_Score.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Caddy_Score.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F868021E30A676BB00C9A6D7 /* SkinsV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinsV2.swift; sourceTree = "<group>"; };
+		F87EB6923085278E004EBE88 /* Resumen_CaddyScore_y_Correccion.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Resumen_CaddyScore_y_Correccion.txt; sourceTree = "<group>"; };
 		F8A100102F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/Caddy_ScoreApp.swift; sourceTree = "<group>"; };
-		F8A100112F43000100A1B2C3 /* Caddy_Score/ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/ContentView.swift; sourceTree = "<group>"; };
 		F8A100122F43000100A1B2C3 /* Caddy_Score/MatchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/MatchManager.swift; sourceTree = "<group>"; };
 		F8A100132F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/OpenAIService.swift; sourceTree = "<group>"; };
 		F8A100142F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/VoiceRecorder.swift; sourceTree = "<group>"; };
 		F8A100152F43000100A1B2C3 /* Caddy_Score/EventModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/EventModels.swift; sourceTree = "<group>"; };
 		F8A100162F43000100A1B2C3 /* Caddy_Score/Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/Persistence.swift; sourceTree = "<group>"; };
 		F8A100332F43000100A1B2C3 /* Caddy_Score/Interpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caddy_Score/Interpreter.swift; sourceTree = "<group>"; };
+		F8E6BFBC308E9ED4002CB995 /* CaddieWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "CaddieWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F8E6C0023090A0020000AAA1 /* WatchCardCoordinatorV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCardCoordinatorV2.swift; sourceTree = "<group>"; };
+		F8E6C0023090A0020000AAA2 /* WatchBridgeV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBridgeV2.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -57,27 +161,20 @@
 				BetCatalog.swift,
 				Caddy_Score.xcdatamodeld,
 				CatalogoEventos.swift,
-				CoursePickerView.swift,
-				FuzzyReviewView.swift,
-				GuidedCaptureView.swift,
-				GuidedSetupView.swift,
-				HoleAuditView.swift,
-				IntentTestView.swift,
-				MatchSummaryView.swift,
-				MoneyTrackerView.swift,
+				MatchZoomView.swift,
 				PlayerDirectory.swift,
 				PlayerDirectoryView.swift,
-				RescueCaptureView.swift,
-				RoundHistoryView.swift,
-				ScorecardView.swift,
-				SetupWizardView.swift,
-				TextUtils.swift,
 			);
 			target = F8667F582F413A6400F2F850 /* Caddy_Score */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		F808CACB308953AD00CAB58C /* Caddy_ScoreTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Caddy_ScoreTests;
+			sourceTree = "<group>";
+		};
 		F8667F5B2F413A6400F2F850 /* Caddy_Score */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -86,10 +183,40 @@
 			path = Caddy_Score;
 			sourceTree = "<group>";
 		};
+		F87EB7273086B047004EBE88 /* como */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = como;
+			sourceTree = "<group>";
+		};
+		F8E6BFBD308E9ED4002CB995 /* CaddieWatch Watch App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "CaddieWatch Watch App";
+			sourceTree = "<group>";
+		};
+		F8E6C0013090A0010000AAAA /* WatchShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WatchShared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		F808CAC7308953AD00CAB58C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F8667F562F413A6400F2F850 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F88434FE3082E0F80079F3EB /* Algorithms in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8E6BFB9308E9ED4002CB995 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -99,15 +226,54 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		F808CADA30895E9F00CAB58C /* V2 */ = {
+			isa = PBXGroup;
+			children = (
+				F808CAD830895E9F00CAB58C /* CaddieStyleV2.swift */,
+				F808CAD930895E9F00CAB58C /* ContentViewV2.swift */,
+				F808CAE23089647F00CAB58C /* MatchManager+V2.swift */,
+				F808CAE53089649000CAB58C /* ResultadoV2.swift */,
+				F808CAEC3089691C00CAB58C /* TarjetaV2.swift */,
+				F808CAF13089716600CAB58C /* MatchDetailDataV2.swift */,
+				F808CAF4308971AE00CAB58C /* MatchDetailV2.swift */,
+				F808CAF9308981E700CAB58C /* HoleScreenV2.swift */,
+				F808CAFC3089863000CAB58C /* EventSheetV2.swift */,
+				F808CAFF3089863600CAB58C /* NoteSheetV2.swift */,
+				F808CB073089905B00CAB58C /* SetupV2.swift */,
+				F808CB0C3089931200CAB58C /* HistorialV2.swift */,
+				F808CB0F3089932400CAB58C /* MyHistoryV2.swift */,
+				F808CB12308994D900CAB58C /* CatalogoV2.swift */,
+				F808CB173089993500CAB58C /* SplashMarkV2.swift */,
+				F8057681308BED7100AE2B4F /* VoiceSheetV2.swift */,
+				F8057684308BF01B00AE2B4F /* VoiceHolePipelineV2.swift */,
+				F8057689308BFC5500AE2B4F /* BetSwitchesV2.swift */,
+				F805768C308C02D000AE2B4F /* BetEditV2.swift */,
+				F805768F308C04D100AE2B4F /* CardReadbackV2.swift */,
+				F8057692308C085E00AE2B4F /* CardAnswersV2.swift */,
+				F8057695308C0F4100AE2B4F /* PairsNoticeV2.swift */,
+				F8057698308C1D2000AE2B4F /* ContrastV2.swift */,
+				F8E6C0023090A0020000AAA1 /* WatchCardCoordinatorV2.swift */,
+				F8E6C0023090A0020000AAA2 /* WatchBridgeV2.swift */,
+				F868021E30A676BB00C9A6D7 /* SkinsV2.swift */,
+			);
+			path = V2;
+			sourceTree = "<group>";
+		};
 		F8667F502F413A6400F2F850 = {
 			isa = PBXGroup;
 			children = (
+				F808CADA30895E9F00CAB58C /* V2 */,
 				F82AA8AE304F4871004066B3 /* ScoreManager.swift */,
 				F8667F5B2F413A6400F2F850 /* Caddy_Score */,
+				F808CACB308953AD00CAB58C /* Caddy_ScoreTests */,
+				F8E6BFBD308E9ED4002CB995 /* CaddieWatch Watch App */,
+				F8E6C0013090A0010000AAAA /* WatchShared */,
 				F8667F5A2F413A6400F2F850 /* Products */,
 				F8EE8C7B2F43D23900EA096F /* Recovered References */,
 				F82AA8DF304F5E7B004066B3 /* SiriMatchManager.swift */,
 				F82AA8E1304F6029004066B3 /* GolfScoreRecord.swift */,
+				F87EB6923085278E004EBE88 /* Resumen_CaddyScore_y_Correccion.txt */,
+				F87EB7273086B047004EBE88 /* como */,
 			);
 			sourceTree = "<group>";
 		};
@@ -115,6 +281,8 @@
 			isa = PBXGroup;
 			children = (
 				F8667F592F413A6400F2F850 /* Caddy_Score.app */,
+				F808CACA308953AD00CAB58C /* Caddy_ScoreTests.xctest */,
+				F8E6BFBC308E9ED4002CB995 /* CaddieWatch Watch App.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -123,7 +291,6 @@
 			isa = PBXGroup;
 			children = (
 				F8A100102F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift */,
-				F8A100112F43000100A1B2C3 /* Caddy_Score/ContentView.swift */,
 				F8A100122F43000100A1B2C3 /* Caddy_Score/MatchManager.swift */,
 				F8A100132F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift */,
 				F8A100142F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift */,
@@ -137,6 +304,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		F808CAC9308953AD00CAB58C /* Caddy_ScoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F808CAD0308953AD00CAB58C /* Build configuration list for PBXNativeTarget "Caddy_ScoreTests" */;
+			buildPhases = (
+				F808CAC6308953AD00CAB58C /* Sources */,
+				F808CAC7308953AD00CAB58C /* Frameworks */,
+				F808CAC8308953AD00CAB58C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F808CACB308953AD00CAB58C /* Caddy_ScoreTests */,
+			);
+			name = Caddy_ScoreTests;
+			packageProductDependencies = (
+			);
+			productName = Caddy_ScoreTests;
+			productReference = F808CACA308953AD00CAB58C /* Caddy_ScoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		F8667F582F413A6400F2F850 /* Caddy_Score */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F8667F802F413A6400F2F850 /* Build configuration list for PBXNativeTarget "Caddy_Score" */;
@@ -144,17 +333,47 @@
 				F8667F692F413A6400F2F850 /* Sources */,
 				F8667F562F413A6400F2F850 /* Frameworks */,
 				F8114BC8307ABC13000A38E7 /* Resources */,
+				F8E6BFC7308E9ED5002CB995 /* Embed Watch Content */,
 			);
 			buildRules = (
 				F846F7DF302161FC0037E6A1 /* PBXBuildRule */,
 			);
 			dependencies = (
+				F8E6BFC5308E9ED5002CB995 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F87EB7273086B047004EBE88 /* como */,
+				F8E6C0013090A0010000AAAA /* WatchShared */,
 			);
 			name = Caddy_Score;
 			packageProductDependencies = (
+				F88434FD3082E0F80079F3EB /* Algorithms */,
 			);
 			productName = Caddy_Score;
 			productReference = F8667F592F413A6400F2F850 /* Caddy_Score.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F8E6BFBB308E9ED4002CB995 /* CaddieWatch Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F8E6BFCA308E9ED5002CB995 /* Build configuration list for PBXNativeTarget "CaddieWatch Watch App" */;
+			buildPhases = (
+				F8E6BFB8308E9ED4002CB995 /* Sources */,
+				F8E6BFB9308E9ED4002CB995 /* Frameworks */,
+				F8E6BFBA308E9ED4002CB995 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F8E6BFBD308E9ED4002CB995 /* CaddieWatch Watch App */,
+				F8E6C0013090A0010000AAAA /* WatchShared */,
+			);
+			name = "CaddieWatch Watch App";
+			packageProductDependencies = (
+			);
+			productName = "CaddieWatch Watch App";
+			productReference = F8E6BFBC308E9ED4002CB995 /* CaddieWatch Watch App.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -164,11 +383,17 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2620;
+				LastSwiftUpdateCheck = 2710;
 				LastUpgradeCheck = 2660;
 				TargetAttributes = {
+					F808CAC9308953AD00CAB58C = {
+						CreatedOnToolsVersion = 27.1;
+					};
 					F8667F582F413A6400F2F850 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					F8E6BFBB308E9ED4002CB995 = {
+						CreatedOnToolsVersion = 27.1;
 					};
 				};
 			};
@@ -181,18 +406,38 @@
 			);
 			mainGroup = F8667F502F413A6400F2F850;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F88434FC3082E0F80079F3EB /* XCRemoteSwiftPackageReference "swift-algorithms" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F8667F5A2F413A6400F2F850 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				F8667F582F413A6400F2F850 /* Caddy_Score */,
+				F808CAC9308953AD00CAB58C /* Caddy_ScoreTests */,
+				F8E6BFBB308E9ED4002CB995 /* CaddieWatch Watch App */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		F808CAC8308953AD00CAB58C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F8114BC8307ABC13000A38E7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F87EB6933085278E004EBE88 /* Resumen_CaddyScore_y_Correccion.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8E6BFBA308E9ED4002CB995 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -202,27 +447,156 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		F808CAC6308953AD00CAB58C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F8057699308C1D2000AE2B4F /* ContrastV2.swift in Sources */,
+				F808CB083089905B00CAB58C /* SetupV2.swift in Sources */,
+				F808CADB30895E9F00CAB58C /* ContentViewV2.swift in Sources */,
+				F808CAFB308981E700CAB58C /* HoleScreenV2.swift in Sources */,
+				F8057696308C0F4100AE2B4F /* PairsNoticeV2.swift in Sources */,
+				F868021F30A676BB00C9A6D7 /* SkinsV2.swift in Sources */,
+				F808CAE63089649000CAB58C /* ResultadoV2.swift in Sources */,
+				F808CADC30895E9F00CAB58C /* CaddieStyleV2.swift in Sources */,
+				F808CB0E3089931200CAB58C /* HistorialV2.swift in Sources */,
+				F805768A308BFC5500AE2B4F /* BetSwitchesV2.swift in Sources */,
+				F808CAFE3089863000CAB58C /* EventSheetV2.swift in Sources */,
+				F8057685308BF01B00AE2B4F /* VoiceHolePipelineV2.swift in Sources */,
+				F808CAED3089691C00CAB58C /* TarjetaV2.swift in Sources */,
+				F808CB13308994D900CAB58C /* CatalogoV2.swift in Sources */,
+				F808CB103089932400CAB58C /* MyHistoryV2.swift in Sources */,
+				F808CAF6308971AE00CAB58C /* MatchDetailV2.swift in Sources */,
+				F808CB183089993500CAB58C /* SplashMarkV2.swift in Sources */,
+				F8057682308BED7100AE2B4F /* VoiceSheetV2.swift in Sources */,
+				F8057694308C085E00AE2B4F /* CardAnswersV2.swift in Sources */,
+				F808CB013089863600CAB58C /* NoteSheetV2.swift in Sources */,
+				F808CAE43089647F00CAB58C /* MatchManager+V2.swift in Sources */,
+				F805768E308C02D000AE2B4F /* BetEditV2.swift in Sources */,
+				F8057691308C04D100AE2B4F /* CardReadbackV2.swift in Sources */,
+				F808CAF33089716600CAB58C /* MatchDetailDataV2.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F8667F692F413A6400F2F850 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F8E6C0033090A0030000AAA2 /* WatchBridgeV2.swift in Sources */,
+				F8E6C0033090A0030000AAA1 /* WatchCardCoordinatorV2.swift in Sources */,
 				F8A1001A2F43000100A1B2C3 /* Caddy_Score/Caddy_ScoreApp.swift in Sources */,
-				F8A1001B2F43000100A1B2C3 /* Caddy_Score/ContentView.swift in Sources */,
+				F808CAEE3089691C00CAB58C /* TarjetaV2.swift in Sources */,
+				F808CAF5308971AE00CAB58C /* MatchDetailV2.swift in Sources */,
 				F8A1001F2F43000100A1B2C3 /* Caddy_Score/EventModels.swift in Sources */,
 				F82AA8E2304F6029004066B3 /* GolfScoreRecord.swift in Sources */,
 				F8A1001C2F43000100A1B2C3 /* Caddy_Score/MatchManager.swift in Sources */,
 				F82AA8E0304F5E7B004066B3 /* SiriMatchManager.swift in Sources */,
+				F8057686308BF01B00AE2B4F /* VoiceHolePipelineV2.swift in Sources */,
 				F8A1001D2F43000100A1B2C3 /* Caddy_Score/OpenAIService.swift in Sources */,
 				F8A1001E2F43000100A1B2C3 /* Caddy_Score/VoiceRecorder.swift in Sources */,
+				F808CB113089932400CAB58C /* MyHistoryV2.swift in Sources */,
+				F808CAE33089647F00CAB58C /* MatchManager+V2.swift in Sources */,
+				F8057697308C0F4100AE2B4F /* PairsNoticeV2.swift in Sources */,
+				F868022030A676BB00C9A6D7 /* SkinsV2.swift in Sources */,
+				F8057690308C04D100AE2B4F /* CardReadbackV2.swift in Sources */,
+				F808CB093089905B00CAB58C /* SetupV2.swift in Sources */,
+				F808CAFA308981E700CAB58C /* HoleScreenV2.swift in Sources */,
+				F8057683308BED7100AE2B4F /* VoiceSheetV2.swift in Sources */,
+				F808CADD30895E9F00CAB58C /* ContentViewV2.swift in Sources */,
+				F805769A308C1D2000AE2B4F /* ContrastV2.swift in Sources */,
+				F808CADE30895E9F00CAB58C /* CaddieStyleV2.swift in Sources */,
+				F808CB0D3089931200CAB58C /* HistorialV2.swift in Sources */,
+				F808CB003089863600CAB58C /* NoteSheetV2.swift in Sources */,
+				F808CAFD3089863000CAB58C /* EventSheetV2.swift in Sources */,
+				F808CB193089993500CAB58C /* SplashMarkV2.swift in Sources */,
+				F808CAF23089716600CAB58C /* MatchDetailDataV2.swift in Sources */,
+				F808CB14308994D900CAB58C /* CatalogoV2.swift in Sources */,
+				F8057693308C085E00AE2B4F /* CardAnswersV2.swift in Sources */,
+				F805768B308BFC5500AE2B4F /* BetSwitchesV2.swift in Sources */,
+				F808CAE73089649000CAB58C /* ResultadoV2.swift in Sources */,
 				F8A100202F43000100A1B2C3 /* Caddy_Score/Persistence.swift in Sources */,
 				F82AA8AF304F4871004066B3 /* ScoreManager.swift in Sources */,
+				F805768D308C02D000AE2B4F /* BetEditV2.swift in Sources */,
 				F8A100342F43000100A1B2C3 /* Caddy_Score/Interpreter.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8E6BFB8308E9ED4002CB995 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		F8E6BFC5308E9ED5002CB995 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F8E6BFBB308E9ED4002CB995 /* CaddieWatch Watch App */;
+			targetProxy = F8E6BFC4308E9ED5002CB995 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		F808CACE308953AD00CAB58C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = (
+					"*/V2/*",
+					"V2/*",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "comDOG.Caddy-ScoreTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Caddy_Score.app/Caddy_Score";
+				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		F808CACF308953AD00CAB58C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = (
+					"*/V2/*",
+					"V2/*",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "comDOG.Caddy-ScoreTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Caddy_Score.app/Caddy_Score";
+				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
 		F8667F812F413A6400F2F850 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -444,9 +818,88 @@
 			};
 			name = Release;
 		};
+		F8E6BFC8308E9ED5002CB995 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = RYLP3WV2WQ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = CaddieWatch;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Necesitamos el micrófono para dictar el hoyo.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "comDOG.Caddy-Score";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "comDOG.Caddy-Score.watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		F8E6BFC9308E9ED5002CB995 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = RYLP3WV2WQ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = CaddieWatch;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Necesitamos el micrófono para dictar el hoyo.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "comDOG.Caddy-Score";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "comDOG.Caddy-Score.watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		F808CAD0308953AD00CAB58C /* Build configuration list for PBXNativeTarget "Caddy_ScoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F808CACE308953AD00CAB58C /* Debug */,
+				F808CACF308953AD00CAB58C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		F8667F542F413A6400F2F850 /* Build configuration list for PBXProject "Caddy_Score" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -465,7 +918,35 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		F8E6BFCA308E9ED5002CB995 /* Build configuration list for PBXNativeTarget "CaddieWatch Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F8E6BFC8308E9ED5002CB995 /* Debug */,
+				F8E6BFC9308E9ED5002CB995 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F88434FC3082E0F80079F3EB /* XCRemoteSwiftPackageReference "swift-algorithms" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-algorithms.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.2.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F88434FD3082E0F80079F3EB /* Algorithms */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F88434FC3082E0F80079F3EB /* XCRemoteSwiftPackageReference "swift-algorithms" */;
+			productName = Algorithms;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F8667F512F413A6400F2F850 /* Project object */;
 }

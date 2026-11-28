@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Mockup — Hoyo, Tarjeta y corrección (propuesta de versión simplificada)</title>
+<style>
+  :root{--bg:#F6F3EC;--card:#fff;--line:#E3DFD2;--ink:#1C2321;--muted:#6E6A5C;--green:#3F6B4A;--red:#A8462F;--gold:#C89B3C;--warn:#D9822B;--stroke:#2F4FA0}
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px;background:#d9d6cc;font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;color:var(--ink);display:flex;gap:36px;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .label{font-size:14px;font-weight:700;color:#444;letter-spacing:.04em;text-transform:uppercase}
+  .phone{width:393px;height:820px;background:var(--bg);border-radius:44px;padding:54px 14px 0;box-shadow:0 8px 30px rgba(0,0,0,.25);overflow:hidden;position:relative}
+  .status{position:absolute;top:18px;left:34px;right:34px;display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .top .c{font-size:20px;font-weight:800}.top small{font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+  .circ{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+  .hole{background:var(--green);border-radius:18px;color:#fff;padding:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .hole .arr{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .hole .t{text-align:center}.hole h2{margin:0;font-size:30px;font-weight:800;letter-spacing:.02em}
+  .tags{display:flex;gap:8px;margin-top:6px;justify-content:center;font-size:13px;font-weight:700}
+  .tags span{background:rgba(255,255,255,.2);padding:3px 9px;border-radius:99px}
+  .strip{display:flex;gap:8px;margin-bottom:10px;overflow:hidden}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 12px;min-width:112px}
+  .chip small{display:block;font-size:12px;color:var(--muted)}.chip b{font-size:16px}
+  .players{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .pl{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line)}
+  .pl:first-child{border-top:0}
+  .pl .n{font-weight:800;font-size:17px;width:56px}.pl .s{display:flex;align-items:center;gap:10px}
+  .pm{width:44px;height:44px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+  .sc{font-size:26px;font-weight:800;width:34px;text-align:center}.pt{font-size:13px;color:var(--muted);width:48px;text-align:right}
+  .next{margin-top:10px;background:var(--ink);color:#fff;border-radius:14px;min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font-size:12px;color:var(--muted);font-weight:600}
+  .bar div{display:flex;flex-direction:column;align-items:center;gap:3px}.bar i{font-style:normal;font-size:22px}
+  .bar .mic i{background:var(--green);color:#fff;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-18px}
+  .seg{display:flex;background:#E7E2D2;border-radius:9px;padding:2px;margin:8px 0}
+  .seg div{flex:1;text-align:center;padding:6px;border-radius:7px;font-weight:600;font-size:14px}.seg .on{background:#fff}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:17px}
+  th{font-size:12px;color:var(--muted);text-align:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+  td{text-align:center;padding:9px 4px;border-top:1px solid var(--line);font-weight:700}
+  td.h{text-align:left;padding-left:12px;color:var(--muted);width:78px}
+  .bird{display:inline-block;width:30px;height:30px;line-height:28px;border:2px solid var(--green);border-radius:50%;color:var(--green)}
+  .bog{display:inline-block;width:30px;height:30px;line-height:26px;border:2px solid var(--red);color:var(--red)}
+  .miss{color:var(--warn)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .rowhl td{background:#FFF7E3}
+  .sheet-title{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px}.sheet-title h2{margin:0;font-size:24px}
+  .btn{background:var(--green);color:#fff;border-radius:12px;min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;margin-top:12px}
+  .fld{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .fld b{font-size:17px}.fld span{color:var(--muted);font-size:14px}
+  .note{width:330px;font-size:14px;line-height:1.5;color:#333;background:#fff;border-radius:12px;padding:14px 16px}
+  .note h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#555}
+  .note ul{margin:0 0 12px;padding-left:18px}.note li{margin-bottom:5px}
+  .demo{font-size:12px;color:#777}
+</style></head><body>
+
+<!-- 1. HOYO -->
+<div class="col">
+  <div class="label">1 · Hoyo (inicio)</div>
+  <div class="phone">
+    <div class="status"><span>7:41</span><span>5G 100</span></div>
+    <div class="top"><div class="c">CGM <small>· Sale en H1</small></div><div class="circ">⋯</div></div>
+    <div class="hole">
+      <div class="arr">‹</div>
+      <div class="t"><h2>HOYO 7</h2><div class="tags"><span>PAR 4</span><span>HCP 11</span><span>372 yd</span></div></div>
+      <div class="arr">›</div>
+    </div>
+    <div class="strip">
+      <div class="chip"><small>ROB</small><b>1 arriba</b></div>
+      <div class="chip"><small>FER</small><b>Empate</b></div>
+      <div class="chip"><small>DAN+FER</small><b>1 abajo</b></div>
+    </div>
+    <div class="players">
+      <div class="pl"><div class="n">DAN</div><div class="s"><div class="pm">−</div><div class="sc">4</div><div class="pm">+</div><div class="pt">2 putts</div></div></div>
+      <div class="pl"><div class="n">ROB</div><div class="s"><div class="pm">−</div><div class="sc">5</div><div class="pm">+</div><div class="pt">2 putts</div></div></div>
+      <div class="pl"><div class="n">FER</div><div class="s"><div class="pm">−</div><div class="sc" style="color:var(--warn)">—</div><div class="pm">+</div><div class="pt">—</div></div></div>
+    </div>
+    <div class="next">Siguiente hoyo ›</div>
+    <div class="bar">
+      <div><i>▦</i>Tarjeta</div>
+      <div class="mic"><i>🎙</i>Dictar</div>
+      <div><i>＋</i>Evento</div>
+      <div><i>$</i>Resultado</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. TARJETA -->
+<div class="col">
+  <div class="label">2 · Tarjeta (ve y corrige)</div>
+  <div class="phone">
+    <div class="status"><span>7:41</span><span>5G 100</span></div>
+    <div class="top"><div class="c">Tarjeta</div><div style="display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;color:var(--muted)">Putts <span style="display:inline-block;width:44px;height:26px;border-radius:13px;background:#ccc"></span></div></div>
+    <div class="seg"><div class="on">Todos</div><div>DAN</div><div>ROB</div><div>FER</div></div>
+    <div class="seg"><div class="on">F9</div><div>B9</div></div>
+    <table>
+      <tr><th style="text-align:left;padding-left:12px">Hoyo</th><th>DAN</th><th>ROB</th><th>FER</th></tr>
+      <tr><td class="h">1 · P4</td><td>4</td><td>5</td><td>4</td></tr>
+      <tr><td class="h">2 · P3</td><td><span class="bird">2</span></td><td>3</td><td>3</td></tr>
+      <tr><td class="h">3 · P5</td><td>5</td><td>6</td><td><span class="bog">6</span></td></tr>
+      <tr class="rowhl"><td class="h"><span class="dot" style="background:var(--warn)"></span>4 · P4</td><td>4</td><td class="miss">—</td><td>5</td></tr>
+      <tr><td class="h">5 · P4</td><td>4</td><td>4</td><td>4</td></tr>
+      <tr><td class="h">6 · P3</td><td>3</td><td>3</td><td>4</td></tr>
+      <tr><td class="h">7 · P4</td><td>4</td><td>5</td><td class="miss">—</td></tr>
+      <tr><td class="h"></td><td colspan="3" style="font-size:13px;color:var(--muted);font-weight:500">toca un hoyo para corregirlo</td></tr>
+    </table>
+    <div class="demo" style="margin-top:8px">● naranja = falta score o putts (reemplaza el semáforo de Auditoría)</div>
+  </div>
+</div>
+
+<!-- 3. CORRECCIÓN ÚNICA -->
+<div class="col">
+  <div class="label">3 · Corregir hoyo (una sola hoja)</div>
+  <div class="phone">
+    <div class="status"><span>7:41</span><span>5G 100</span></div>
+    <div class="sheet-title"><h2>Hoyo 4 · Par 4</h2><span style="color:var(--green);font-weight:700">Cerrar</span></div>
+    <div class="players">
+      <div class="pl"><div class="n">DAN</div><div class="s"><div class="pm">−</div><div class="sc">4</div><div class="pm">+</div><div class="pt">2 putts</div></div></div>
+      <div class="pl"><div class="n" style="color:var(--warn)">ROB</div><div class="s"><div class="pm">−</div><div class="sc" style="color:var(--warn)">—</div><div class="pm">+</div><div class="pt">—</div></div></div>
+      <div class="pl"><div class="n">FER</div><div class="s"><div class="pm">−</div><div class="sc">5</div><div class="pm">+</div><div class="pt">2 putts</div></div></div>
+    </div>
+    <div style="height:10px"></div>
+    <div class="fld"><b>Oyes</b><span>solo par 3</span></div>
+    <div class="fld"><b>Unidades</b><span>Sandy · Chip-in…  ›</span></div>
+    <div class="fld"><b>Nota</b><span>penalidad o comentario  ›</span></div>
+    <div class="btn">Guardar</div>
+  </div>
+</div>
+
+<!-- Qué cambia -->
+<div class="col">
+  <div class="label">Qué cambia</div>
+  <div class="note">
+    <h3>Hoyo</h3>
+    <ul>
+      <li>Setup, Historial, Skins y Cerrar ronda pasan a un menú ⋯ (hoy son 4–5 iconos).</li>
+      <li>Se quita la píldora de Auditoría: sus avisos van a la Tarjeta.</li>
+      <li>Evento y Nota se juntan en un solo botón "Evento" (la Nota es una opción dentro). La barra pasa de 5 a 4.</li>
+    </ul>
+    <h3>Tarjeta</h3>
+    <ul>
+      <li>"Contrastar" deja de ser otra hoja: es el selector Todos | DAN | ROB | FER en la misma tarjeta.</li>
+      <li>Los hoyos con datos faltantes llevan un punto naranja (lo que hoy hace Auditoría).</li>
+    </ul>
+    <h3>Corregir</h3>
+    <ul>
+      <li>Una sola hoja para corregir un hoyo, venga de la Tarjeta, del jugador o del aviso. Hoy hay tres.</li>
+    </ul>
+    <div class="demo">Boceto con datos de ejemplo. No copia píxel por píxel el diseño actual ni la hoja real de corrección.</div>
+  </div>
+</div>
+</body></html>

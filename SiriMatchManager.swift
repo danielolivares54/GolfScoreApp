@@ -34,7 +34,5 @@ class SiriMatchManager {
     // la siembra si esto viene vacío, así que ese fallback hacía que la app NUNCA arrancara en
     // blanco (Daniel: "sigues instalando un match ya, que se quede en blanco").
     func getPlayers() -> [String] { players }
-    func getMatchId() -> String { matchId }
     func getStartingHole() -> Int { startingHole }
-    func getBetType() -> String { betType }
 }

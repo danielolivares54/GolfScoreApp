@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Mockup — Detalle del match en B9 (Carry / Ajuste 50 / Doble B9) y pareja</title>
+<style>
+  :root{--bg:#F6F3EC;--card:#fff;--line:#E3DFD2;--ink:#1C2321;--muted:#6E6A5C;--green:#3F6B4A;--stroke:#2F4FA0;--gold:#8A6A1F;--red:#A8462F}
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px;background:#d9d6cc;font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;color:var(--ink);display:flex;gap:40px;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .label{font-size:14px;font-weight:700;color:#444;letter-spacing:.04em;text-transform:uppercase}
+  .phone{width:393px;height:880px;background:var(--bg);border-radius:44px;padding:56px 18px 18px;box-shadow:0 8px 30px rgba(0,0,0,.25);overflow:hidden;position:relative}
+  .status{position:absolute;top:18px;left:34px;right:34px;display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+  .back{font-size:17px;font-weight:600;margin:6px 0 14px}
+  .title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .title h1{font-size:30px;margin:0;font-weight:800}
+  .tag{border:1px solid rgba(63,107,74,.45);color:var(--green);font-weight:600;font-size:17px;padding:0 14px;height:44px;border-radius:10px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .sub{font-size:17px;color:var(--muted);margin:4px 0 14px}
+  .sub b{color:var(--stroke);font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
+  .row{padding:8px 18px;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .head{display:flex;justify-content:space-between;align-items:center;min-height:52px}
+  .name{font-size:21px;font-weight:800}
+  .chips{font-size:19px;font-weight:700;color:var(--muted);display:flex;gap:10px;align-items:baseline}
+  .chips small{font-size:14px;font-weight:600;color:var(--stroke)}
+  .money{font-size:21px;font-weight:600;color:var(--muted);display:flex;gap:10px;align-items:center}
+  .money.pos{color:var(--green)} .money.neg{color:var(--red)}
+  .chev{font-size:15px}
+  .detail{padding:0 0 6px;color:var(--muted);font-size:15px;line-height:1.5}
+  .link{color:var(--green);font-weight:600;font-size:16px;display:block;padding:4px 0}
+  .total{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+  .total .who{font-size:15px;color:var(--muted)} .total .amt{font-size:32px;font-weight:600}
+  .refresh{padding:14px 16px}
+  .rhead{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .rstat{font-size:16px;font-weight:600;margin-bottom:10px;line-height:1.35}
+  .tiles{display:flex;gap:8px}
+  .tile{flex:1;border-radius:12px;padding:10px 6px;text-align:center;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+  .tile b{display:block;font-size:16px;color:inherit}.tile span{font-size:12px}
+  .tile.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ask{font-size:14px;color:var(--muted);margin:12px 0 8px}
+  .pick{display:flex;gap:8px}
+  .pick div{flex:1;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+  .pick .sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .note{max-width:300px;font-size:14px;line-height:1.5;color:#333;background:#fff;border-radius:12px;padding:14px 16px}
+  .note li{margin-bottom:6px}
+</style></head><body>
+
+<div class="col">
+  <div class="label">Individual · segundo nueve</div>
+  <div class="phone">
+    <div class="status"><span>7:41</span><span>5G 100</span></div>
+    <div class="back">‹ Volver</div>
+    <div class="title"><h1>DIE</h1><div class="tag">Diego ✎</div></div>
+    <div class="sub">Diego · <b>DAN recibe 11</b></div>
+
+    <div class="card refresh">
+      <div class="rhead">⟳ Refresh de B9</div>
+      <div class="rstat">F9 en cero · B9 y Match se pagan a $80 por unidad</div>
+      <div class="tiles">
+        <div class="tile on"><b>Carry</b><span>Activo</span></div>
+        <div class="tile"><b>Ajuste 50</b><span>Apagado</span></div>
+        <div class="tile on"><b>Doble B9</b><span>Activo</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><div class="head"><div><div class="name">F9</div><div class="chips">0 <small>recibes 6</small></div></div><div class="money">$0 <span class="chev">⌄</span></div></div></div>
+      <div class="row"><div class="head"><div><div class="name">B9 ×2</div><div class="chips">+1 <small>recibes 5</small></div></div><div class="money pos">+$80 <span class="chev">⌄</span></div></div></div>
+      <div class="row"><div class="head"><div><div class="name">Match</div><div class="chips">+1</div></div><div class="money pos">+$80 <span class="chev">⌄</span></div></div></div>
+      <div class="row">
+        <div class="head"><div><div class="name">Carry</div><div class="chips">2</div></div><div class="money pos">+$160 <span class="chev">⌃</span></div></div>
+        <div class="detail">Carry de F9 a B9</div>
+        <span class="link">⤢ Ver tarjeta Carry</span>
+      </div>
+      <div class="row"><div class="head"><div><div class="name">Unidades</div><div class="chips">−1</div></div><div class="money neg">−$20 <span class="chev">⌄</span></div></div></div>
+    </div>
+    <div class="card"><div class="total"><div><div class="name">Total</div><div class="who">Diego paga a DAN</div></div><div class="amt" style="color:var(--green)">+$300</div></div></div>
+  </div>
+</div>
+
+<div class="col">
+  <div class="label">Pareja · segundo nueve</div>
+  <div class="phone">
+    <div class="status"><span>7:41</span><span>5G 100</span></div>
+    <div class="back">‹ Volver</div>
+    <div class="title"><h1>DAN+FER</h1><div class="tag">TPCH ✎</div></div>
+    <div class="sub">vs ROB+RIC · <b>ROB+RIC reciben 3</b></div>
+
+    <div class="card refresh">
+      <div class="rhead">⟳ Refresh de B9</div>
+      <div class="rstat">F9 perdido por 1 · puedes pedir Carry</div>
+      <div class="tiles">
+        <div class="tile on"><b>Carry</b><span>Activo</span></div>
+        <div class="tile"><b>Ajuste 50</b><span>Apagado</span></div>
+        <div class="tile"><b>Doble B9</b><span>Apagado</span></div>
+      </div>
+      <div class="ask">¿Cuál de los dos lleva el stroke del Carry?</div>
+      <div class="pick"><div class="sel">DAN</div><div>FER</div></div>
+    </div>
+
+    <div class="card">
+      <div class="row"><div class="head"><div><div class="name">F9</div><div class="chips">−1 <small>reciben 2</small></div></div><div class="money neg">−$40 <span class="chev">⌄</span></div></div></div>
+      <div class="row"><div class="head"><div><div class="name">B9</div><div class="chips">0 <small>reciben 1</small></div></div><div class="money">$0 <span class="chev">⌄</span></div></div></div>
+      <div class="row"><div class="head"><div><div class="name">Match</div><div class="chips">−1</div></div><div class="money neg">−$40 <span class="chev">⌄</span></div></div></div>
+      <div class="row"><div class="head"><div><div class="name">Carry</div><div class="chips">1</div></div><div class="money">$0 <span class="chev">⌄</span></div></div></div>
+      <div class="row"><div class="head"><div><div class="name">Unidades</div><div class="chips">0</div></div><div class="money">$0 <span class="chev">⌄</span></div></div></div>
+    </div>
+    <div class="card"><div class="total"><div><div class="name">Total</div><div class="who">DAN+FER paga a ROB+RIC</div></div><div class="amt" style="color:var(--red)">−$80</div></div></div>
+  </div>
+</div>
+
+<div class="col">
+  <div class="label">Qué cambió</div>
+  <div class="note"><ul style="margin:0;padding-left:18px">
+    <li><b>Se queda</b> el bloque "Refresh de B9" (Carry, Ajuste 50, Doble B9): es un control, no información repetida. Solo aparece en el segundo nueve.</li>
+    <li>El selector DAN / FER solo sale en parejas, cuando el Carry se lo pasa a quien lo pidió.</li>
+    <li>"Ver tarjeta Carry" vive dentro de la fila Carry, sin botón extra al final.</li>
+    <li>Se quitan, igual que en el otro mockup: línea de valores, chips de apuestas, "Editar valor", botones del final.</li>
+    <li>Cifras de ejemplo, no de un match real.</li>
+  </ul></div>
+</div>
+</body></html>

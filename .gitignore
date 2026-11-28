@@ -17,3 +17,7 @@ build/
 
 # Secrets — never commit API keys
 Caddy_Score/Caddy_Score/Info.plist
+caddie.env
+
+# Artefactos de otros proyectos (GMM): no van en este repo
+.claude/skills/aidog-gobierno/references/artefactos/
