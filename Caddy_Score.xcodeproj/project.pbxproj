@@ -53,6 +53,8 @@
 		F808CB14308994D900CAB58C /* CatalogoV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB12308994D900CAB58C /* CatalogoV2.swift */; };
 		F808CB183089993500CAB58C /* SplashMarkV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB173089993500CAB58C /* SplashMarkV2.swift */; };
 		F808CB193089993500CAB58C /* SplashMarkV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F808CB173089993500CAB58C /* SplashMarkV2.swift */; };
+		F81DA99430BE09EC00C463AE /* B9InicioV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81DA99330BE09EC00C463AE /* B9InicioV2.swift */; };
+		F81DA99530BE09EC00C463AE /* B9InicioV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81DA99330BE09EC00C463AE /* B9InicioV2.swift */; };
 		F82AA8AF304F4871004066B3 /* ScoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82AA8AE304F4871004066B3 /* ScoreManager.swift */; };
 		F82AA8E0304F5E7B004066B3 /* SiriMatchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82AA8DF304F5E7B004066B3 /* SiriMatchManager.swift */; };
 		F82AA8E2304F6029004066B3 /* GolfScoreRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82AA8E1304F6029004066B3 /* GolfScoreRecord.swift */; };
@@ -134,6 +136,7 @@
 		F808CB0F3089932400CAB58C /* MyHistoryV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyHistoryV2.swift; sourceTree = "<group>"; };
 		F808CB12308994D900CAB58C /* CatalogoV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogoV2.swift; sourceTree = "<group>"; };
 		F808CB173089993500CAB58C /* SplashMarkV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashMarkV2.swift; sourceTree = "<group>"; };
+		F81DA99330BE09EC00C463AE /* B9InicioV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = B9InicioV2.swift; sourceTree = "<group>"; };
 		F82AA8AE304F4871004066B3 /* ScoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreManager.swift; sourceTree = "<group>"; };
 		F82AA8DF304F5E7B004066B3 /* SiriMatchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriMatchManager.swift; sourceTree = "<group>"; };
 		F82AA8E1304F6029004066B3 /* GolfScoreRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GolfScoreRecord.swift; sourceTree = "<group>"; };
@@ -253,6 +256,7 @@
 				F8E6C0023090A0020000AAA1 /* WatchCardCoordinatorV2.swift */,
 				F8E6C0023090A0020000AAA2 /* WatchBridgeV2.swift */,
 				F868021E30A676BB00C9A6D7 /* SkinsV2.swift */,
+				F81DA99330BE09EC00C463AE /* B9InicioV2.swift */,
 			);
 			path = V2;
 			sourceTree = "<group>";
@@ -456,6 +460,7 @@
 				F808CAE63089649000CAB58C /* ResultadoV2.swift in Sources */,
 				F808CADC30895E9F00CAB58C /* CaddieStyleV2.swift in Sources */,
 				F808CB0E3089931200CAB58C /* HistorialV2.swift in Sources */,
+				F81DA99530BE09EC00C463AE /* B9InicioV2.swift in Sources */,
 				F805768A308BFC5500AE2B4F /* BetSwitchesV2.swift in Sources */,
 				F808CAFE3089863000CAB58C /* EventSheetV2.swift in Sources */,
 				F8057685308BF01B00AE2B4F /* VoiceHolePipelineV2.swift in Sources */,
@@ -504,6 +509,7 @@
 				F808CB0D3089931200CAB58C /* HistorialV2.swift in Sources */,
 				F808CB003089863600CAB58C /* NoteSheetV2.swift in Sources */,
 				F808CAFD3089863000CAB58C /* EventSheetV2.swift in Sources */,
+				F81DA99430BE09EC00C463AE /* B9InicioV2.swift in Sources */,
 				F808CB193089993500CAB58C /* SplashMarkV2.swift in Sources */,
 				F808CAF23089716600CAB58C /* MatchDetailDataV2.swift in Sources */,
 				F808CB14308994D900CAB58C /* CatalogoV2.swift in Sources */,

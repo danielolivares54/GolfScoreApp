@@ -24,6 +24,9 @@ struct HoleScreenV2: View {
     @State private var showVoice = false
     @State private var showBetSwitches = false
     @State private var showSkins = false
+    /// Hoja "Empieza el B9": se abre sola una vez por ronda al pasar del último hoyo del primer nueve.
+    @State private var showB9Inicio = false
+    @State private var b9InicioShown = false
     /// Última captura por voz, para el banner "Hoyo N actualizado · Deshacer".
     @State private var voiceUndo: (hole: Int, token: VoiceUndoToken)?
 
@@ -78,11 +81,12 @@ struct HoleScreenV2: View {
         }
         .background(CSV2.background.ignoresSafeArea())
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // la fila −/score/+ de cinco jugadores deja de caber después
-        .onChange(of: matchManager.startHole) { _, _ in currentHoleIndex = 0 }
+        .onChange(of: matchManager.startHole) { _, _ in currentHoleIndex = 0; b9InicioShown = false }
         .sheet(isPresented: $showTarjeta) { TarjetaV2(matchManager: matchManager) }
         .sheet(isPresented: $showBetSwitches) { BetSwitchesSheetV2(matchManager: matchManager) }
         .sheet(isPresented: $showSkins) { SkinsV2(matchManager: matchManager) }
         .sheet(isPresented: $showResultado) { ResultadoV2(matchManager: matchManager) }
+        .sheet(isPresented: $showB9Inicio) { B9InicioV2(matchManager: matchManager) }
         .sheet(isPresented: $showSetup) { SetupV2(matchManager: matchManager) }
         .sheet(isPresented: $showHistory) { HistorialV2() }
         .sheet(isPresented: $showEvento) { EventSheetV2(matchManager: matchManager, hole: currentHole).presentationDetents([.medium, .large]) }
@@ -100,6 +104,7 @@ struct HoleScreenV2: View {
             Button("Cerrar Ronda", role: .destructive) {
                 matchManager.closeRound()
                 currentHoleIndex = 0
+                b9InicioShown = false
             }
             Button("Cancelar", role: .cancel) {}
         } message: {
@@ -412,7 +417,13 @@ struct HoleScreenV2: View {
     private var nextHoleButton: some View {
         Button {
             guard currentHoleIndex < playOrder.count - 1 else { return }
+            // Al terminar el primer nueve, una sola hoja para decidir el refresh de B9 de todos los matches.
+            let endsFirstNine = currentHoleIndex == 8 && playOrder.count > 9
             currentHoleIndex += 1
+            if endsFirstNine, !b9InicioShown, matchManager.currentSegmentV2 == "F9", !matchManager.b9InicioRowsV2().isEmpty {
+                b9InicioShown = true
+                showB9Inicio = true
+            }
         } label: {
             Text("Hoyo \(currentHole) listo →").font(.system(.body, weight: .bold)).foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 56)
