@@ -33,6 +33,8 @@ Build iPhone ✅ · Build reloj ✅ · Tests **307 de 307** ✅ (304 + 3 nuevos)
 Nota: en el demo el tag no aparece en la tarjeta porque `DemoFixture` no le pone plantilla a los matches; con tag, `betText` lo antepone ("Domingo · vuelta $50 …").
 No pude verificar: que la hoja se abra sola al terminar el F9 en uso real (iPhone o simulador con una ronda), ni Dynamic Type grande, ni modo oscuro, ni el caso de Carry de pareja con elección de compañero (sin prueba automática).
 
+**Integración y TestFlight (30-nov):** commit `b134a32`, integrado en `main` como `edb99db`, subido a GitHub y rama borrada. Archivo 1.0.3 (build 3 según el archivo; Xcode puede haberlo subido al exportar) subido a App Store Connect el 30-nov. Etiqueta `testflight-1.0.3-2026-11-30` en `edb99db`. Los primeros intentos de subida fallaron por "Your session has expired" (cuenta de Apple en Xcode); tras reiniciar la sesión funcionó. No verificado: que el build ya aparezca "listo para probar" en TestFlight (Apple tarda en procesarlo), ni la hoja en una ronda real.
+
 ## 3. Revisión
 _(lo llena Claude chat)_
 
