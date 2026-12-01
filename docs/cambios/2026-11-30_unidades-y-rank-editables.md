@@ -42,6 +42,8 @@ Build iPhone ✅ · Build reloj ✅ · Tests **311 de 311** ✅ (307 + 4 nuevos,
 Lo editable es a nivel de ronda (las unidades y los puestos son por hoyo y jugador, no por match): corregir uno cambia el dinero de todos los matches a los que afecta. Las unidades de campo calculadas (birdie, eagle…) siguen sin editarse aquí; se corrigen en el golpe, en la Tarjeta.
 No pude verificar: el flujo completo en pantalla (abrir "Ver unidades" ▸ "Corregir…"), las filas de unidades capturadas, Dynamic Type grande, modo oscuro, ni nada en el iPhone o el reloj físicos. El hook de Bash falló varias veces durante este trabajo y por eso la rama se creó al final.
 
+**Integración y TestFlight (1-dic):** commit `dee3883`, integrado en `main` como `44769ac`, subido a GitHub y rama borrada. Build 1.0.3 (el archivo trae el número 3; Xcode lo sube con el siguiente al exportar, confirmarlo en App Store Connect) subido a TestFlight el 1-dic con "Upload succeeded". Etiqueta `testflight-1.0.3-2026-12-01` en `44769ac`. Este build lleva la hoja "Empieza el B9" y este cambio. No verificado: que Apple ya lo muestre "listo para probar", ni el recorrido en una ronda real.
+
 ## 3. Revisión
 _(lo llena Claude chat)_
 
