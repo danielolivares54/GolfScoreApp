@@ -52,8 +52,7 @@ struct ResultadoV2: View {
         }
         .sheet(item: $unitLogRow) { row in
             NavigationStack {
-                UnitLogDetailView(title: matchManager.unitLogTitleV2(row.target),
-                                  entries: matchManager.unitLogEntriesV2(row.target, segment: "ALL"))
+                UnitLogEditableV2(matchManager: matchManager, target: row.target, segment: "ALL")
             }
         }
     }

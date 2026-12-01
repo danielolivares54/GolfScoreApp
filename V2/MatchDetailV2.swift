@@ -70,8 +70,7 @@ struct MatchDetailV2: View {
         .sheet(isPresented: $showBetEdit) { BetEditSheetV2(matchManager: matchManager, target: target, title: row.title + (row.rivalsText.map { " vs " + $0 } ?? "")) }
         .sheet(isPresented: Binding(get: { unitLogSegment != nil }, set: { if !$0 { unitLogSegment = nil } })) {
             NavigationStack {
-                UnitLogDetailView(title: matchManager.unitLogTitleV2(target),
-                                  entries: matchManager.unitLogEntriesV2(target, segment: unitLogSegment))
+                UnitLogEditableV2(matchManager: matchManager, target: target, segment: unitLogSegment ?? "ALL")
             }
         }
     }
