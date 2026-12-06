@@ -3415,14 +3415,16 @@ class MatchManager: ObservableObject {
     }
 
     // Cada presión activa, con su propio valor — leído directo de pressureStates (la MISMA
-    // fuente que pressureNet() usa para el dinero real), sin ningún cálculo nuevo. Se omiten las
-    // que están en exactamente 0: "arrancan en 0 y empiezan a contar desde el siguiente hoyo"
-    // (ver pressureStates) — en 0 todavía no han jugado ni un hoyo, no hay nada que mostrar.
-    private func pressureValues(values: [Int?], threshold: Int) -> [Int] {
+    // fuente que pressureNet() usa para el dinero real), sin ningún cálculo nuevo. Solo se omite la
+    // que se abrió en el último hoyo: "arranca en 0 y empieza a contar desde el siguiente hoyo"
+    // (ver pressureStates), todavía no ha jugado ninguno. Una presión que ya jugó y volvió a 0 sí se muestra.
+    func pressureValues(values: [Int?], threshold: Int) -> [Int] {
         let compact = values.compactMap { $0 }
         if compact.isEmpty { return [] }
-        let active = pressureStates(values: compact, threshold: threshold).last ?? []
-        return active.filter { $0 != 0 }
+        let states = pressureStates(values: compact, threshold: threshold)
+        let active = states.last ?? []
+        let alreadyPlayed = states.dropLast().last?.count ?? 0
+        return Array(active.prefix(alreadyPlayed))
     }
 
     // Presión neta al cierre del segmento:
@@ -3438,7 +3440,7 @@ class MatchManager: ObservableObject {
         }
     }
 
-    private func pressureStates(values: [Int], threshold: Int) -> [[Int]] {
+    func pressureStates(values: [Int], threshold: Int) -> [[Int]] {
         var out: [[Int]] = []
         var vuelta = 0
         var baseOpened = false
@@ -3456,11 +3458,12 @@ class MatchManager: ObservableObject {
                 baseOpened = true
                 spawned += 1
             }
-            // Cada presión abierta puede abrir otra al cruzar umbral; no se cierra.
-            for i in active.indices {
-                if abs(prevActive[i]) < threshold, abs(active[i]) >= threshold {
-                    spawned += 1
-                }
+            // Una presión nueva solo se abre cuando la ÚLTIMA presión abierta llega al umbral (regla de Daniel,
+            // 6-dic-2026): así cada presión abre una sola nueva en toda su vida. Una presión que baja del umbral
+            // y vuelve a subir ya no abre otra. Las presiones no se cierran.
+            if let lastBefore = prevActive.last, abs(lastBefore) < threshold,
+               let lastNow = active.last, abs(lastNow) >= threshold {
+                spawned += 1
             }
             // Las nuevas presiones arrancan en 0 y empiezan a contar desde el siguiente hoyo.
             if spawned > 0 {
@@ -3791,8 +3794,8 @@ extension MatchManager {
             guard let rn = resNormal(h), let rc = resCarry(h) else { continue }
             normVals.append(rn)
             carryVals.append(rc)
-            let presN = (pressureStates(values: normVals, threshold: threshold).last ?? []).filter { $0 != 0 }
-            let presC = (pressureStates(values: carryVals, threshold: threshold).last ?? []).filter { $0 != 0 }
+            let presN = pressureValues(values: normVals, threshold: threshold)
+            let presC = pressureValues(values: carryVals, threshold: threshold)
             var change = 0.0
             let players: [CarryCardPlayer] = aliases.map { a in
                 let sn = strokesNormal(a, h), sc = strokesCarry(a, h)

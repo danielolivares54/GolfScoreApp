@@ -42,8 +42,9 @@ struct MatchDetailV2DataTests {
         #expect(resumen.carryActivo && resumen.dobleB9)
         // F9, B9 ×2 (Doble B9), Match, Carry, Unidades — como la tabla de la v1.
         #expect(conceptNames(resumen) == ["F9", "B9 ×2", "Match", "Carry", "Unidades"])
-        #expect(resumen.f9.chips == ["+2"] && resumen.f9.monto == 50)
-        #expect(resumen.b9.chips == ["+4", "+2"] && resumen.b9.monto == 200)
+        // Desde el 6-dic-2026 las presiones que ya jugaron y volvieron a 0 se pintan ("0"); los montos no cambian.
+        #expect(resumen.f9.chips == ["+2", "0"] && resumen.f9.monto == 50)
+        #expect(resumen.b9.chips == ["+4", "+2", "0"] && resumen.b9.monto == 200)
         #expect(resumen.match.chips == ["+6"] && resumen.match.monto == 50)
         #expect(resumen.carry.chips == ["+3", "+1"] && resumen.carry.monto == 100)
         #expect(resumen.unidades.chips == ["+1"] && resumen.unidades.monto == 25)
@@ -55,7 +56,7 @@ struct MatchDetailV2DataTests {
         let r = try row(m, rivals: "RIC – ANS")
         let resumen = try #require(m.matchResumenV2(for: r.target))
         #expect(resumen.strokes == 12 && resumen.carryActivo && !resumen.dobleB9)
-        #expect(resumen.f9.chips == ["+3"] && resumen.f9.monto == 50)
+        #expect(resumen.f9.chips == ["+3", "0"] && resumen.f9.monto == 50)
         #expect(resumen.b9.chips == ["+2", "-2"] && resumen.b9.monto == 0)   // la v1 usa el signo "-" ASCII
         #expect(resumen.carry.monto == 0)
         #expect(resumen.total == 200)
