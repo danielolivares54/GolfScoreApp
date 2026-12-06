@@ -2530,7 +2530,7 @@ class MatchManager: ObservableObject {
         var vuelta = 0
         for (i, e) in values.enumerated() {
             vuelta += e.v
-            out[e.hole] = (vuelta, states[i].filter { $0 != 0 })
+            out[e.hole] = (vuelta, visiblePressures(states, at: i))
         }
         return out
     }
@@ -3422,9 +3422,14 @@ class MatchManager: ObservableObject {
         let compact = values.compactMap { $0 }
         if compact.isEmpty { return [] }
         let states = pressureStates(values: compact, threshold: threshold)
-        let active = states.last ?? []
-        let alreadyPlayed = states.dropLast().last?.count ?? 0
-        return Array(active.prefix(alreadyPlayed))
+        return visiblePressures(states, at: states.count - 1)
+    }
+
+    /// Las presiones que se pintan después del hoyo `index`: todas menos las que se abrieron en ese mismo hoyo.
+    func visiblePressures(_ states: [[Int]], at index: Int) -> [Int] {
+        guard states.indices.contains(index) else { return [] }
+        let alreadyPlayed = index > 0 ? states[index - 1].count : 0
+        return Array(states[index].prefix(alreadyPlayed))
     }
 
     // Presión neta al cierre del segmento:

@@ -55,6 +55,16 @@ struct PresionesUltimaAbiertaTests {
         #expect(shown(9) == [1, 3, 1])
     }
 
+    @Test func theHoleByHoleAndCarryLinesUseTheSameVisibleRule() {
+        // Es la misma regla que usa el acumulado del Carry hoyo por hoyo (carryAccumByHole).
+        let states = m.pressureStates(values: [W, W, L, L, L, W, W, W, W], threshold: 2)
+        #expect(m.visiblePressures(states, at: 3) == [-2])        // hoyo 4: la segunda recién abierta no se pinta
+        #expect(m.visiblePressures(states, at: 5) == [-2, 0])     // hoyo 6: ya jugó y volvió a 0
+        #expect(m.visiblePressures(states, at: 7) == [0, 2])      // hoyo 8: "2 · 0 2"
+        #expect(m.visiblePressures(states, at: 8) == [1, 3, 1])   // hoyo 9
+        #expect(m.visiblePressures(states, at: 99).isEmpty)
+    }
+
     @Test func inPairsTheThresholdIsThreeAndTheSameRuleApplies() {
         #expect(last([W, W, W, W, W, W, W], 3) == [4, 1])
         // Sube a 3, baja a 2 y vuelve a 3: antes abría una más.

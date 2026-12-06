@@ -41,6 +41,15 @@ Build iPhone ✅ · Build reloj ✅ · Tests **317 de 317** ✅.
 Efecto en dinero: **no verificado de punta a punta en la app**. Por lectura de `pressureNet` (+1 por presión positiva, −1 por negativa), quitar una presión repetida positiva baja el pago en una presión (×2 con Doble B9); la cifra de la foto (+$400 → +$300) es una cuenta mía.
 No pude verificar: la pantalla con los ceros nuevos en el iPhone, ni una ronda real con el caso del rebote, ni el reloj físico. Los ceros se ven ahora en más lugares de los que Daniel mencionó (6 de las 14 listas de presiones del demo tienen un 0): confirmar que se ve bien.
 
+**Integración y TestFlight (6-dic):** commit `3526113`, integrado en `main` como `70b32c7`, subido a GitHub y rama borrada. Build 1.0.3 subido a TestFlight el 6-dic ("Upload succeeded"; el archivo trae el número 3, Xcode lo sube con el siguiente al exportar). Etiqueta `testflight-1.0.3-2026-12-06` en `70b32c7`.
+
+### Vuelta 2 (6-dic) — "¿qué arreglaste de que imprima el 2 0 2? hace 2 2"
+Daniel vio "2 2" donde esperaba "2 0 2". Revisión: el cálculo de pantalla ya pintaba el cero en el resumen del match (`pressureValues`), pero **el acumulado del Carry hoyo por hoyo** (`carryAccumByHole`, `MatchManager.swift`) conservaba su propio filtro `filter { $0 != 0 }` y seguía descartando todos los ceros, y la regla de ocultar solo la presión recién abierta no estaba compartida.
+- Se agregó `visiblePressures(_:at:)` (regla única: todas las presiones menos las abiertas en ese hoyo) y la usan `pressureValues` y `carryAccumByHole`.
+- Prueba nueva `theHoleByHoleAndCarryLinesUseTheSameVisibleRule` (hoyo 4 → −2; hoyo 6 → −2 · 0; hoyo 8 → 0 · 2; hoyo 9 → 1 · 3 · 1).
+- Build iPhone ✅ · Tests **318 de 318** ✅. El reloj no se volvió a compilar con este ajuste.
+- **No verificado:** en qué pantalla exacta vio Daniel el "2 2" (pudo ser el build de TestFlight del 1-dic, que no incluía el cambio, o el Carry). Tampoco vi la pantalla en el iPhone.
+
 ## 3. Revisión
 _(lo llena Claude chat)_
 
