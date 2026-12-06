@@ -50,6 +50,10 @@ Daniel vio "2 2" donde esperaba "2 0 2". Revisión: el cálculo de pantalla ya p
 - Build iPhone ✅ · Tests **318 de 318** ✅. El reloj no se volvió a compilar con este ajuste.
 - **No verificado:** en qué pantalla exacta vio Daniel el "2 2" (pudo ser el build de TestFlight del 1-dic, que no incluía el cambio, o el Carry). Tampoco vi la pantalla en el iPhone.
 
+**Vuelta 2, integración y TestFlight (6-dic):** commit `b5a199b`, integrado en `main` como `468a3d5`, subido a GitHub y rama borrada. Segundo build 1.0.3 del día subido a TestFlight ("Upload succeeded"); etiqueta `testflight-1.0.3-2026-12-06b` en `468a3d5`. Este build ya incluye el cero en el resumen, en el acumulado del Carry y la regla de la última presión abierta.
+Comprobación posterior: el preview de la pantalla **Resultado** con el demo (código actual) pinta los ceros: ROB "B9 presiones +2 0", RIC "F9 presiones +1 −1 · B9 presiones 0", pareja ROB–RIC "F9 presiones +3 0". Esa línea muestra **solo las presiones, no la vuelta**: si Daniel espera "2 0 2" con la vuelta incluida, ahí no sale.
+Pendiente de confirmar con Daniel: en qué pantalla y en qué build vio "2 2" (reporte de 6-dic: "en resumen de resultados imprime 2 2").
+
 ## 3. Revisión
 _(lo llena Claude chat)_
 
