@@ -62,11 +62,12 @@ struct ResultadoV2DataTests {
         let rob = try #require(row(rows, title: "ROB"))
         let ric = try #require(row(rows, title: "RIC"))
         let ans = try #require(row(rows, title: "ANS"))
-        #expect(fer.f9Presiones == [] && fer.b9Presiones == [-3, -1] && fer.carryActive == false)
-        #expect(rob.f9Presiones == [] && rob.b9Presiones == [2])
+        // Desde el 6-dic-2026 se pinta el 0 de una presión que ya jugó y volvió a 0 (antes se omitía); el dinero no cambia.
+        #expect(fer.f9Presiones == [0] && fer.b9Presiones == [-3, -1] && fer.carryActive == false)
+        #expect(rob.f9Presiones == [0] && rob.b9Presiones == [2, 0])
         #expect(rob.carryActive && rob.carryMoney == 100)
-        #expect(ric.f9Presiones == [1, -1] && ric.b9Presiones == [])
-        #expect(ans.f9Presiones == [] && ans.b9Presiones == [-2])
+        #expect(ric.f9Presiones == [1, -1] && ric.b9Presiones == [0])
+        #expect(ans.f9Presiones == [0] && ans.b9Presiones == [-2])
     }
 
     @Test func pairPressuresAndCarryMatchV1() throws {
@@ -74,10 +75,10 @@ struct ResultadoV2DataTests {
         let robRic = try #require(pairs.first { $0.rivalsText == "ROB – RIC" })
         let robAns = try #require(pairs.first { $0.rivalsText == "ROB – ANS" })
         let ricAns = try #require(pairs.first { $0.rivalsText == "RIC – ANS" })
-        #expect(robRic.f9Presiones == [3] && robRic.b9Presiones == [2])
+        #expect(robRic.f9Presiones == [3, 0] && robRic.b9Presiones == [2])
         #expect(robAns.f9Presiones == [2, -2] && robAns.b9Presiones == [4, 1])
         // Carry de pareja activo pero en $0 (la v1 lo muestra como "Carry $0").
-        #expect(ricAns.f9Presiones == [] && ricAns.b9Presiones == [-2])
+        #expect(ricAns.f9Presiones == [0] && ricAns.b9Presiones == [-2])
         #expect(ricAns.carryActive && ricAns.carryMoney == 0)
     }
 
