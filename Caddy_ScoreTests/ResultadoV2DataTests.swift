@@ -82,6 +82,15 @@ struct ResultadoV2DataTests {
         #expect(ricAns.carryActive && ricAns.carryMoney == 0)
     }
 
+    /// El desglose desplegado del total: los conceptos de cada match suman el dinero de ese match.
+    @Test func eachMatchBreakdownAddsUpToItsMoney() throws {
+        let m = DemoFixture.make()
+        for row in m.resultadoRowsV2() {
+            let resumen = try #require(m.matchResumenV2(for: row.target))
+            #expect(resumen.filas.reduce(0) { $0 + $1.monto } == row.money)
+        }
+    }
+
     @Test func totalIsTheSumOfEveryMatch() {
         let m = DemoFixture.make()
         let rows = m.resultadoRowsV2()

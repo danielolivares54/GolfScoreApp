@@ -20,6 +20,8 @@ struct ResultadoV2: View {
     @AppStorage(AppKeys.currentHoleIndex) private var currentHoleIndex = 0
     /// La hoja "Empieza el B9" (refresh y apuesta de cada match): se puede volver a abrir desde aquí durante todo el B9.
     @State private var showB9Inicio = false
+    /// Desglose del total por match (individuales y parejas).
+    @State private var totalExpanded = false
 
     private var currentHole: Int {
         let order = matchManager.playOrder()
@@ -90,7 +92,54 @@ struct ResultadoV2: View {
                     Spacer()
                     MoneyTextV2(amount: total, size: 30, weight: .heavy)
                 }
-                Text("Total de la ronda, todos los matches").font(.v2Label).foregroundStyle(CSV2.secondary)
+                Button { withAnimation(.easeInOut(duration: 0.2)) { totalExpanded.toggle() } } label: {
+                    HStack {
+                        Text("Total de la ronda, todos los matches").font(.v2Label).foregroundStyle(CSV2.secondary)
+                        Spacer()
+                        Image(systemName: totalExpanded ? "chevron.up" : "chevron.down")
+                            .font(.v2Label).foregroundStyle(CSV2.secondary)
+                    }
+                    .frame(minHeight: 32).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(totalExpanded ? "Oculta el desglose por match" : "Muestra el dinero de cada match")
+                if totalExpanded {
+                    // Desglose: cada individual y cada pareja con su dinero (la suma da el total). Tocar uno abre su detalle (zoom).
+                    VStack(spacing: 0) {
+                        ForEach(rows) { row in
+                            RowDividerV2()
+                            Button { detailRow = row } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(row.title).font(.v2Body).foregroundStyle(CSV2.ink)
+                                        if let rivals = row.rivalsText {
+                                            Text(rivals).font(.v2Label).foregroundStyle(CSV2.secondary)
+                                        }
+                                    }
+                                    Spacer()
+                                    MoneyTextV2(amount: row.money, size: 18, weight: .bold)
+                                    Image(systemName: "chevron.right").font(.v2Label).foregroundStyle(CSV2.secondary)
+                                }
+                                .frame(minHeight: 48).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Abre el detalle del match")
+                            // Desglose de la apuesta de este match: F9, B9, Match, Carry, Ajuste y Unidades con su dinero.
+                            if let resumen = matchManager.matchResumenV2(for: row.target) {
+                                VStack(spacing: 4) {
+                                    ForEach(resumen.filas) { fila in
+                                        HStack {
+                                            Text(fila.nombre).font(.v2Label).foregroundStyle(CSV2.secondary)
+                                            Spacer()
+                                            MoneyTextV2(amount: fila.monto, size: 14, weight: .semibold)
+                                        }
+                                    }
+                                }
+                                .padding(.leading, CSV2.s2).padding(.bottom, 8)
+                            }
+                        }
+                    }
+                }
                 if f9Done {
                     Button { showB9Inicio = true } label: {
                         Label("Refresh y apuesta del B9", systemImage: "arrow.triangle.2.circlepath")
@@ -255,7 +304,7 @@ private enum ColumnV2 {
 private struct UnitsNetV2: View {
     let net: Int
     var body: some View {
-        let text = net > 0 ? "+\(net)" : net < 0 ? "−\(-net)" : "E"
+        let text = net > 0 ? "+\(net)" : net < 0 ? "−\(-net)" : "0"
         let color = net > 0 ? CSV2.green : net < 0 ? CSV2.red : CSV2.secondary
         Text(text).font(.system(.callout, weight: .bold).monospacedDigit()).foregroundStyle(color)
     }
