@@ -101,9 +101,24 @@ struct CorridasPuttsTests {
         let low = try await rows(1), high = try await rows(15)
         // El match de ROB (individual y las parejas donde juega) cambia…
         #expect(low["ROB|"] != high["ROB|"])
-        #expect(high["ROB|"]?[1] ?? 0 < low["ROB|"]?[1] ?? 0)   // el F9 de ROB (hoyo 6) mejora al bajar su score
+        // El neto es desde el lado de DAN: con 15 golpes de ROB en el hoyo 6, DAN gana ese hoyo y su F9 sube; con 1 baja.
+        #expect(high["ROB|"]?[1] ?? 0 > low["ROB|"]?[1] ?? 0)
         // …y los matches individuales de los demás contra DAN no se enteran.
         for other in ["FER", "RIC", "ANS"] { #expect(low["\(other)|"] == high["\(other)|"], "\(other)") }
+    }
+
+    @Test func changingTheStrokesOfARivalRecalculatesHisMatchesAndOnlyHis() async throws {
+        let m = DemoFixture.make()
+        let before = summary(m)
+        #expect(m.players.first { $0.alias == "ROB" }?.strokesVsBase == -8)   // DAN recibe 8 de ROB
+
+        m.setStrokesVsBase(alias: "ROB", value: 0)                            // ya no recibe nada
+        let after = summary(m)
+        #expect(after["ROB|"] != before["ROB|"])                              // su match individual cambió
+        for other in ["FER", "RIC", "ANS"] { #expect(after["\(other)|"] == before["\(other)|"], "\(other)") }
+
+        m.setStrokesVsBase(alias: "ROB", value: -8)                           // se regresa: todo vuelve
+        #expect(summary(m) == before)
     }
 
     @Test func undoingARunRestoresTheMatchesToo() async throws {

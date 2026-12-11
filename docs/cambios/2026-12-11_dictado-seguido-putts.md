@@ -1,6 +1,6 @@
 # 2026-12-11 — Dictado seguido: putts distintos por hoyo, y recalcular los matches al cambiar un número
 Estado: EN REVISIÓN (aprobado por Daniel en chat el 11-dic-2026: "sí hacerlo… revisa que si se actualiza un número, hoyo x jugador y, recalcule los match… escríbelo… tú defines la regla")
-Rama: pendiente (el hook de Bash falló en esta sesión; el trabajo está en `main` sin commit)
+Rama: cambio/2026-12-11-dictado-seguido-putts
 Foco AIDOG: SUMA — completa el dictado de varios hoyos que ya existía ("corridas"); no cambia reglas de apuestas ni dinero.
 
 ## 1. Encargo
