@@ -93,6 +93,16 @@ private struct HomeView: View {
             if model.context != nil, !model.reachable {
                 Text("iPhone dormido: tu dictado queda en cola").font(.wCaps).foregroundStyle(CSW.warning).multilineTextAlignment(.center)
             }
+            if model.pendingCount > 0 {   // los dictados guardados en el reloj hasta que el iPhone los confirme
+                Text("\(model.pendingCount) dictado\(model.pendingCount == 1 ? "" : "s") pendiente\(model.pendingCount == 1 ? "" : "s"): se manda\(model.pendingCount == 1 ? "" : "n") cuando haya iPhone")
+                    .font(.wCaps).foregroundStyle(CSW.warning).multilineTextAlignment(.center)
+            }
+            if model.contextUnreadable {   // diagnóstico del hoyo: el iPhone mandó algo que este reloj no entiende
+                Text("No pude leer el hoyo del iPhone. Actualiza la app del reloj.")
+                    .font(.wCaps).foregroundStyle(CSW.red).multilineTextAlignment(.center)
+            } else if let age = model.contextAgeText, model.context != nil {
+                Text("Hoyo recibido \(age)").font(.wCaps).foregroundStyle(CSW.secondary).multilineTextAlignment(.center)
+            }
             if let message = model.card.error ?? failure {
                 Text(message).font(.wCaps).foregroundStyle(CSW.red).multilineTextAlignment(.center)
                 if model.card.error != nil, !model.card.heard.isEmpty {   // lo oído no se pierde: se ve para decidir

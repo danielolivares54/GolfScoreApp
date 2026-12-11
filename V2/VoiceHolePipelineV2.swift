@@ -37,6 +37,9 @@ struct VoiceHoleExtraction: Codable, Equatable {
         var putts: Int? = nil
         var levanto: Bool? = nil
         var motivo: String? = nil
+        /// Putts distintos por hoyo, en el orden dicho ("del 12 al 15 dos, uno, dos, tres putts"). Si trae uno solo vale para todos;
+        /// si la cuenta no coincide con los hoyos, se pregunta. Con `putts` (uno para todos) manda esta lista.
+        var puttsPorHoyo: [Int]? = nil
     }
     struct Oyes: Codable, Equatable { var jugador: String; var rank: Int }
     struct Unit: Codable, Equatable { var jugador: String; var codigo: String; var cantidad: Int? }
@@ -643,13 +646,34 @@ enum VoiceHolePipeline {
                 out.doubts[label] = "Dijiste \(run.resultados.count) resultados para \(holes.count) hoyos (\(run.desde) al \(run.hasta)) de \(who.alias): ¿cuáles son?"
                 continue
             }
-            for (hole, r) in zip(holes, results) {
+            // Putts: uno por hoyo (en el orden dicho) o uno solo para todos. Una cuenta que no cuadra se pregunta, no se adivina.
+            var puttsByHole: [Int?] = Array(repeating: run.putts, count: holes.count)
+            if let list = run.puttsPorHoyo, !list.isEmpty {
+                if list.count == 1 {
+                    puttsByHole = Array(repeating: list[0], count: holes.count)
+                } else if list.count == holes.count {
+                    puttsByHole = list.map { Optional($0) }
+                } else {
+                    out.doubts[label] = "Dijiste \(list.count) putts para \(holes.count) hoyos (\(run.desde) al \(run.hasta)) de \(who.alias): ¿cuáles son?"
+                    continue
+                }
+            }
+            for (index, (hole, r)) in zip(holes, results).enumerated() {
                 let holePar = match.getHole(hole)?.par
                 var gross = r.gross
                 if gross == nil, let p = holePar, let d = relativeDelta(r.relativo) { gross = p + d }
                 let pickup = r.levanto == true
-                if gross == nil && run.putts == nil && !pickup { continue }
-                setEdit(&out, .init(alias: who.alias, hole: hole, gross: pickup ? nil : gross, putts: run.putts, pickup: pickup,
+                let putts = puttsByHole[index]
+                if gross == nil && putts == nil && !pickup { continue }
+                // Nunca más putts que golpes (el dictado o lo ya anotado): se pregunta.
+                if !pickup, let p = putts {
+                    let saved = match.getScore(hole: hole, player: who.alias)
+                    if let g = gross ?? (saved > 0 ? saved : nil), p > g {
+                        out.doubts["\(label):\(hole)"] = "Hoyo \(hole) de \(who.alias): \(p) putts son más que \(g) golpes"
+                        continue
+                    }
+                }
+                setEdit(&out, .init(alias: who.alias, hole: hole, gross: pickup ? nil : gross, putts: putts, pickup: pickup,
                                     reason: pickup ? reasonText(run.motivo) : nil))
             }
         }

@@ -125,3 +125,82 @@ enum WatchCommand: Codable, Equatable {
     /// "Cómo voy" desde el menú del inicio del reloj (sin dictar).
     case standings
 }
+
+/// Dictados que el reloj grabó sin poder entregarlos al iPhone. Cada audio se guarda en una carpeta permanente (no en la
+/// temporal) con un índice en JSON, y solo se borra cuando el sistema confirma la entrega o pasan más de `maxAge`.
+/// Sin lógica de golf: solo guarda, lista y quita. El spec (`WATCH_EXPERIENCIA_MATCH_SPEC.md`, regla 6) pide que el reloj
+/// guarde la frase en cola cuando no hay iPhone cerca.
+struct PendingDictationStore {
+    struct Entry: Codable, Equatable, Identifiable {
+        var id: String
+        var fileName: String
+        var createdAt: Date
+    }
+
+    /// Un dictado más viejo que esto ya no se manda: el hoyo en juego cambió y la propuesta ya no tiene sentido.
+    static let maxAge: TimeInterval = 24 * 60 * 60
+
+    let directory: URL
+    private var indexURL: URL { directory.appendingPathComponent("index.json") }
+
+    init(directory: URL) {
+        self.directory = directory
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    /// La carpeta de siempre del reloj (Application Support): sobrevive a cerrar y reabrir la app.
+    static func standard() -> PendingDictationStore {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return PendingDictationStore(directory: base.appendingPathComponent("PendingDictations", isDirectory: true))
+    }
+
+    var entries: [Entry] {
+        guard let data = try? Data(contentsOf: indexURL),
+              let list = try? JSONDecoder().decode([Entry].self, from: data) else { return [] }
+        // Un índice que apunta a un archivo que ya no existe no cuenta.
+        return list.filter { FileManager.default.fileExists(atPath: fileURL(for: $0).path) }
+    }
+
+    var count: Int { entries.count }
+
+    func fileURL(for entry: Entry) -> URL { directory.appendingPathComponent(entry.fileName) }
+
+    /// Copia el audio a la carpeta permanente y lo anota en el índice. Devuelve la entrada, o nil si no se pudo guardar.
+    @discardableResult
+    func add(copying source: URL, now: Date = Date()) -> Entry? {
+        let id = UUID().uuidString
+        let name = "\(id).m4a"
+        let entry = Entry(id: id, fileName: name, createdAt: now)
+        do {
+            try FileManager.default.copyItem(at: source, to: fileURL(for: entry))
+        } catch { return nil }
+        save(entries + [entry])
+        return entry
+    }
+
+    /// Quita un dictado (ya se entregó, o se descartó) y borra su archivo.
+    func remove(id: String) {
+        let list = entries
+        if let entry = list.first(where: { $0.id == id }) { try? FileManager.default.removeItem(at: fileURL(for: entry)) }
+        save(list.filter { $0.id != id })
+    }
+
+    /// El que tiene este archivo (para ligar el aviso de "ya se entregó" del sistema con su entrada).
+    func entry(forFile url: URL) -> Entry? {
+        entries.first { fileURL(for: $0).lastPathComponent == url.lastPathComponent }
+    }
+
+    /// Descarta los dictados de más de `maxAge`; devuelve cuántos descartó.
+    @discardableResult
+    func expire(now: Date = Date()) -> Int {
+        let old = entries.filter { now.timeIntervalSince($0.createdAt) > Self.maxAge }
+        old.forEach { remove(id: $0.id) }
+        return old.count
+    }
+
+    private func save(_ list: [Entry]) {
+        guard let data = try? JSONEncoder().encode(list) else { return }
+        try? data.write(to: indexURL, options: .atomic)
+    }
+}

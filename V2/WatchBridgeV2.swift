@@ -83,7 +83,8 @@ final class WatchBridgeV2: NSObject, WCSessionDelegate {
               let context = try? encoder.encode(coordinator.context(course: match.courseName)) else { return }
         var payload: [String: Any] = [WatchKey.card: card, WatchKey.context: context]
         if let answer = coordinator.answer, let data = try? encoder.encode(answer) { payload[WatchKey.answer] = data }
-        try? session.updateApplicationContext(payload)
+        do { try session.updateApplicationContext(payload) }
+        catch { watchLog.error("no se pudo mandar el contexto al reloj: \(error.localizedDescription)") }
     }
 
     // MARK: WCSessionDelegate

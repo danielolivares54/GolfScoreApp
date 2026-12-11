@@ -34,14 +34,20 @@ struct B9InicioV2: View {
 
     /// Compañero elegido para el Carry de cada pareja (por id de fila).
     @State private var carryChoice: [String: String] = [:]
+    /// Match cuya apuesta (tag, valores y lo que cuenta) se está editando desde esta hoja.
+    @State private var editingBet: MatchManager.ResultadoRowV2?
 
     var body: some View {
         // Se recalcula en cada cambio del match (los botones escriben en matchManager).
         let rows = matchManager.resultadoRowsV2()
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Empieza el B9").font(.v2Name).foregroundStyle(CSV2.ink)
-                Text("F9 terminado · decide el refresh de cada match").font(.v2Label).foregroundStyle(CSV2.secondary)
+                // Se abre sola al terminar el F9 y se puede volver a abrir durante todo el B9 (Resultado y menú ⋯).
+                Text(matchManager.currentSegmentV2 == "B9" ? "Refresh y apuesta del B9" : "Empieza el B9")
+                    .font(.v2Name).foregroundStyle(CSV2.ink)
+                Text(matchManager.currentSegmentV2 == "B9" ? "Cambia el refresh o la apuesta de cada match"
+                                                            : "F9 terminado · decide el refresh de cada match")
+                    .font(.v2Label).foregroundStyle(CSV2.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(CSV2.s2)
@@ -72,6 +78,9 @@ struct B9InicioV2: View {
             .padding(CSV2.s2)
         }
         .background(CSV2.background.ignoresSafeArea())
+        .sheet(item: $editingBet) { row in
+            BetEditSheetV2(matchManager: matchManager, target: row.target, title: name(of: row))
+        }
     }
 
     // MARK: Un match
@@ -93,6 +102,12 @@ struct B9InicioV2: View {
                     Text(bet).font(.v2Label).foregroundStyle(CSV2.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                Button { editingBet = row } label: {
+                    Label("Editar apuesta", systemImage: "pencil")
+                        .font(.v2Label.weight(.bold)).foregroundStyle(CSV2.ink)
+                        .frame(minHeight: CSV2.minTap, alignment: .leading)
+                }
+                .buttonStyle(.plain)
 
                 if state.f9Tied {
                     Text(state.statusText).font(.v2Label).foregroundStyle(CSV2.secondary)

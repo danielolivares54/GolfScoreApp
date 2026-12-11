@@ -42,6 +42,12 @@ final class WatchModel: NSObject, WCSessionDelegate {
     var context: WatchContextDTO?
     var phase: Phase = .idle
     var reachable = false
+    /// Dictados grabados que el iPhone todavía no confirmó (se guardan en el reloj hasta entonces).
+    var pendingCount = 0
+    /// Cuándo llegó el último contexto legible del iPhone, y si el último que llegó no se pudo leer (versiones distintas).
+    var contextUpdatedAt: Date?
+    var contextUnreadable = false
+    @ObservationIgnored private let pending = PendingDictationStore.standard()
 
     private var recorder: AVAudioRecorder?
     private var recordingURL: URL?
@@ -59,9 +65,52 @@ final class WatchModel: NSObject, WCSessionDelegate {
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
         WCSession.default.activate()
-        // Audios viejos que no se llegaron a entregar no deben procesarse después.
-        WCSession.default.outstandingFileTransfers.forEach { $0.cancel() }
+        pendingCount = pending.count
         startPollingState()
+    }
+
+    /// Los dictados guardados sin entregar se conservan (antes se cancelaban todos al abrir la app y se perdían): solo se
+    /// descartan los de más de 24 h y los envíos del sistema que no corresponden a ninguno guardado. Los que no tienen un
+    /// envío en curso se vuelven a mandar.
+    private func reconcileTransfers() {
+        let session = WCSession.default
+        guard session.activationState == .activated else { return }
+        pending.expire()
+        let tracked = Set(pending.entries.map { $0.fileName })
+        for transfer in session.outstandingFileTransfers where !tracked.contains(transfer.file.fileURL.lastPathComponent) {
+            transfer.cancel()
+        }
+        pendingCount = pending.count
+        resendPending()
+    }
+
+    private func resendPending() {
+        let session = WCSession.default
+        guard session.activationState == .activated else { return }
+        let inFlight = Set(session.outstandingFileTransfers.map { $0.file.fileURL.lastPathComponent })
+        for entry in pending.entries where !inFlight.contains(entry.fileName) {
+            session.transferFile(pending.fileURL(for: entry), metadata: ["pendingId": entry.id])
+        }
+    }
+
+    /// Guarda el audio en la carpeta permanente del reloj y lo manda por la cola del sistema. Se borra solo cuando el sistema
+    /// confirma la entrega (`didFinish fileTransfer`).
+    private func queueForTransfer(_ url: URL) {
+        guard let entry = pending.add(copying: url) else {
+            WCSession.default.transferFile(url, metadata: nil)   // último recurso, como antes
+            return
+        }
+        pendingCount = pending.count
+        WCSession.default.transferFile(pending.fileURL(for: entry), metadata: ["pendingId": entry.id])
+    }
+
+    /// "hace 3 min" desde que llegó el último hoyo del iPhone; nil si nunca llegó.
+    var contextAgeText: String? {
+        guard let at = contextUpdatedAt else { return nil }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: "es_MX")
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: at, relativeTo: Date())
     }
 
     /// Mientras no haya contexto del iPhone se vuelve a pedir cada pocos segundos; al llegar el ciclo termina (antes seguía
@@ -124,7 +173,17 @@ final class WatchModel: NSObject, WCSessionDelegate {
         recorder = nil
         recordingURL = nil
         try? AVAudioSession.sharedInstance().setActive(false)
-        guard WCSession.default.activationState == .activated else { phase = .failed("El iPhone no está disponible."); return }
+        guard WCSession.default.activationState == .activated else {
+            // La sesión con el iPhone no está lista: el dictado no se descarta, se guarda y se manda cuando lo esté.
+            if pending.add(copying: url) != nil {
+                pendingCount = pending.count
+                phase = .failed("Guardado. Se manda cuando haya conexión con el iPhone.")
+            } else {
+                phase = .failed("No se pudo guardar el dictado.")
+            }
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
         revisionAtSend = card.revision
         sawProcessing = false
         phase = .sending
@@ -161,10 +220,10 @@ final class WatchModel: NSObject, WCSessionDelegate {
         queuedWhileAsleep = !session.isReachable
         if session.isReachable, let data = try? Data(contentsOf: url), data.count < 1_000_000 {
             session.sendMessage([WatchKey.audioHole: data], replyHandler: nil) { _ in
-                Task { @MainActor in WCSession.default.transferFile(url, metadata: nil) }
+                Task { @MainActor in self.queueForTransfer(url) }
             }
         } else {
-            session.transferFile(url, metadata: nil)
+            queueForTransfer(url)
         }
     }
 
@@ -201,6 +260,7 @@ final class WatchModel: NSObject, WCSessionDelegate {
         Task { @MainActor in
             self.reachable = session.isReachable
             self.absorb(ctx, fromLaunch: true)
+            self.reconcileTransfers()
             self.requestState()
         }
     }
@@ -208,7 +268,18 @@ final class WatchModel: NSObject, WCSessionDelegate {
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
         Task { @MainActor in
             self.reachable = session.isReachable
-            if session.isReachable { self.requestState(); self.startPollingState() }
+            if session.isReachable { self.requestState(); self.startPollingState(); self.resendPending() }
+        }
+    }
+
+    /// El sistema terminó un envío de audio: si llegó, el dictado ya no es pendiente; si falló se queda para reenviarlo.
+    nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+        let name = fileTransfer.file.fileURL.lastPathComponent
+        Task { @MainActor in
+            if error == nil, let entry = self.pending.entries.first(where: { $0.fileName == name }) {
+                self.pending.remove(id: entry.id)
+            }
+            self.pendingCount = self.pending.count
         }
     }
 
@@ -220,7 +291,15 @@ final class WatchModel: NSObject, WCSessionDelegate {
     /// al abrir no se muestra. Durante la sesión, "procesando" caduca a los 60 s si el iPhone no manda nada más.
     private func absorb(_ ctx: [String: Any], fromLaunch: Bool = false) {
         let decoder = JSONDecoder()
-        if let data = ctx[WatchKey.context] as? Data, let c = try? decoder.decode(WatchContextDTO.self, from: data) { context = c }
+        if let data = ctx[WatchKey.context] as? Data {
+            if let c = try? decoder.decode(WatchContextDTO.self, from: data) {
+                context = c
+                contextUpdatedAt = Date()
+                contextUnreadable = false
+            } else {
+                contextUnreadable = true   // el iPhone mandó algo que este reloj no entiende (versiones distintas)
+            }
+        }
         if let data = ctx[WatchKey.answer] as? Data, let a = try? decoder.decode(WatchAnswerDTO.self, from: data) {
             // Una respuesta guardada de antes de abrir la app no se muestra ni se dice.
             if a.id != seenAnswerId {
