@@ -18,6 +18,8 @@ struct ResultadoV2: View {
     @State private var unitLogRow: MatchManager.ResultadoRowV2?
     /// Hoyo actual COMPARTIDO con la v1 y HoleScreenV2 (para la etiqueta "‹ Hoyo N").
     @AppStorage(AppKeys.currentHoleIndex) private var currentHoleIndex = 0
+    /// La hoja "Empieza el B9" (refresh y apuesta de cada match): se puede volver a abrir desde aquí durante todo el B9.
+    @State private var showB9Inicio = false
 
     private var currentHole: Int {
         let order = matchManager.playOrder()
@@ -34,6 +36,7 @@ struct ResultadoV2: View {
             ScrollView {
                 VStack(spacing: CSV2.s2) {
                     header
+                    if !rows.isEmpty { totalCard(rows) }
                     PairsNoticeCardV2(matchManager: matchManager)
                     if rows.isEmpty {
                         Text("Configura jugadores en Setup para ver resultados.")
@@ -50,6 +53,7 @@ struct ResultadoV2: View {
         .fullScreenCover(item: $detailRow) { row in
             MatchDetailV2(matchManager: matchManager, row: row)
         }
+        .sheet(isPresented: $showB9Inicio) { B9InicioV2(matchManager: matchManager) }
         .sheet(item: $unitLogRow) { row in
             NavigationStack {
                 UnitLogEditableV2(matchManager: matchManager, target: row.target, segment: "ALL")
@@ -70,6 +74,37 @@ struct ResultadoV2: View {
 
     /// "Al hoyo 14 · B9 en juego" mientras se juega; "Ronda completa · 18 hoyos" al terminar (ver `resultadoProgressTitleV2`).
     private var progressTitle: String { matchManager.resultadoProgressTitleV2() }
+
+    // MARK: Total de la ronda y refresh del B9
+
+    /// Lo que llevas ganado o perdido en toda la ronda (la suma de todos los matches, el mismo número del historial),
+    /// y el acceso a la hoja del refresh y la apuesta del B9 una vez terminado el F9.
+    private func totalCard(_ rows: [MatchManager.ResultadoRowV2]) -> some View {
+        let total = rows.reduce(0) { $0 + $1.money }
+        let f9Done = matchManager.playOrder().prefix(9).allSatisfy { matchManager.isHoleComplete($0) }
+        return CardV2 {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(total > 0 ? "Llevas ganado" : total < 0 ? "Llevas perdido" : "Vas en cero")
+                        .font(.v2Name).foregroundStyle(CSV2.ink)
+                    Spacer()
+                    MoneyTextV2(amount: total, size: 30, weight: .heavy)
+                }
+                Text("Total de la ronda, todos los matches").font(.v2Label).foregroundStyle(CSV2.secondary)
+                if f9Done {
+                    Button { showB9Inicio = true } label: {
+                        Label("Refresh y apuesta del B9", systemImage: "arrow.triangle.2.circlepath")
+                            .font(.system(.subheadline, weight: .bold)).foregroundStyle(CSV2.ink)
+                            .frame(maxWidth: .infinity, minHeight: CSV2.minTap)
+                            .overlay(RoundedRectangle(cornerRadius: CSV2.rCell).stroke(CSV2.line, lineWidth: 1.5))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(CSV2.s2)
+        }
+    }
 
     // MARK: Tarjetas de matches
 

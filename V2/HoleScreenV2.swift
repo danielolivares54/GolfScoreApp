@@ -139,6 +139,10 @@ struct HoleScreenV2: View {
                 Button { showSkins = true } label: { Label("Skins", systemImage: "list.bullet.rectangle") }
             }
             Button { showBetSwitches = true } label: { Label("Apuestas de la ronda", systemImage: "slider.horizontal.3") }
+            // La hoja del inicio del B9 sigue disponible durante todo el B9 para editar el refresh y la apuesta de cada match.
+            if matchManager.playOrder().prefix(9).allSatisfy({ matchManager.isHoleComplete($0) }) {
+                Button { showB9Inicio = true } label: { Label("Refresh y apuesta del B9", systemImage: "arrow.triangle.2.circlepath") }
+            }
             Button(role: .destructive) { showCloseConfirm = true } label: { Label("Cerrar ronda", systemImage: "flag.checkered") }
         } label: {
             Image(systemName: "ellipsis").font(.system(.title3, weight: .bold)).foregroundStyle(CSV2.ink)
