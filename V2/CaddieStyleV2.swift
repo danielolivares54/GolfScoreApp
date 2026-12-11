@@ -222,7 +222,7 @@ struct MatchStatusV2: View {
         let (t, c): (String, Color) =
             played == 0 ? ("—", CSV2.secondary) :
             net > 0 ? ("\(net)↑", CSV2.green) :
-            net < 0 ? ("\(-net)↓", CSV2.red) : ("E", CSV2.secondary)
+            net < 0 ? ("\(-net)↓", CSV2.red) : ("0", CSV2.secondary)
         Text(t).font(.system(size: size * scale, weight: .bold).monospacedDigit()).foregroundStyle(c)
     }
 }
