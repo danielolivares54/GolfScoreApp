@@ -25,6 +25,8 @@ Foco AIDOG: SUMA — pantallas; no cambia reglas ni cálculo.
 Tests **333 de 333** ✅ (con el resto de los cambios del día). Sin pruebas nuevas propias.
 No pude verificar: el menú ⋯ y el editor anidado en un iPhone real; que la hoja siga siendo fácil de encontrar en una ronda real.
 
+**Integración y TestFlight (11-dic):** integrado en `main` (commit separado por cambio, merge `46a2bd5`), subido a GitHub y a TestFlight 1.0.3 ("Upload succeeded", archivo con el número de build 3; Xcode lo sube con el siguiente al exportar: confirmarlo en App Store Connect). Etiqueta `testflight-1.0.3-2026-12-11` en `8e37b84`. Las ramas se hicieron una por cambio y se integraron en un solo merge porque el primer intento de cambiar de rama falló con archivos a medias.
+
 ## 3. Revisión
 _(lo llena Claude chat)_
 

@@ -33,6 +33,8 @@ Foco AIDOG: SUMA — completa el dictado de varios hoyos que ya existía ("corri
 Build iPhone ✅ · Tests **333 de 333** ✅ (332 + 1 de strokes; 8 + 1 nuevas de este cambio en `CorridasPuttsTests`). Un primer intento de ejecutar los tests salió "no ejecutado" tras cambiar de destino (iPhone físico → simulador); se repitió y corrió completo. Una prueba mía tenía el sentido del neto al revés (el neto se mide del lado de DAN); se corrigió la prueba, no el código.
 No pude verificar: tu frase exacta ("del 12 al 15 Roberto tiró 4 5 3 6, putts 2 1 2 3") con el modelo real; el reloj (comparte el pipeline pero no se compiló ni probó su tarjeta con corridas de varios hoyos); ni nada en el iPhone o el reloj físicos. **Pendiente (paso 2 propuesto):** botón "Varios hoyos" en la hoja del micrófono con interpretación local (sin depender del modelo).
 
+**Integración y TestFlight (11-dic):** integrado en `main` (commit separado por cambio, merge `46a2bd5`), subido a GitHub y a TestFlight 1.0.3 ("Upload succeeded", archivo con el número de build 3; Xcode lo sube con el siguiente al exportar: confirmarlo en App Store Connect). Etiqueta `testflight-1.0.3-2026-12-11` en `8e37b84`. Las ramas se hicieron una por cambio y se integraron en un solo merge porque el primer intento de cambiar de rama falló con archivos a medias.
+
 ## 3. Revisión
 _(lo llena Claude chat)_
 

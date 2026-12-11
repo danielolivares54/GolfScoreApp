@@ -40,6 +40,8 @@ Build iPhone ✅ · Build reloj ✅ · Tests **324 de 324** ✅ (318 + 6 nuevos)
 No pude verificar: nada en el reloj físico (Xcode no lo ve); qué hace el iPhone si recibe el audio dormido (procesarlo llama a OpenAI por red y iOS puede suspender la app antes de terminar); ni que el sistema entregue `didFinish` en todos los casos.
 Nota de proceso: el hook de Bash falló varias veces en esta tarea; la rama `cambio/2026-12-06-reloj-dictado-pendiente` puede no estar creada todavía.
 
+**Integración y TestFlight (11-dic):** integrado en `main` (commit separado por cambio, merge `46a2bd5`), subido a GitHub y a TestFlight 1.0.3 ("Upload succeeded", archivo con el número de build 3; Xcode lo sube con el siguiente al exportar: confirmarlo en App Store Connect). Etiqueta `testflight-1.0.3-2026-12-11` en `8e37b84`. Las ramas se hicieron una por cambio y se integraron en un solo merge porque el primer intento de cambiar de rama falló con archivos a medias.
+
 ## 3. Revisión
 _(lo llena Claude chat)_
 
