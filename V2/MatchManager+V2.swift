@@ -103,19 +103,18 @@ extension MatchManager {
 
         for lane in activeLanes {
             let line = wallet.lines.first { $0.laneId == lane.id }
-            let mine = lane.base.contains(yoAlias)
-            // Los signos y el dinero van siempre en relación a la BASE de la pareja (la misma del wallet); si no soy parte
-            // de la pareja se muestran igual (con su cuenta), con la base como "mi lado".
-            let sign = 1
-            let mySide = lane.base
-            let rivalSide = lane.opp
+            // Los signos y el dinero van desde el lado del USUARIO (el wallet ya viene así): si juega contra la base,
+            // "mi lado" es el contrario. Si no juega en la pareja, se ve como la base.
+            let sign = pairUserSign(lane)
+            let mySide = sign == 1 ? lane.base : lane.opp
+            let rivalSide = sign == 1 ? lane.opp : lane.base
             let partners = mySide.filter { $0 != yoAlias }
             let pairSwitches = betSwitchesForPair(laneId: lane.id)
             let f9Rows = pairZoomRows(laneId: lane.id, segmentOverride: "F9")
             let b9Rows = pairZoomRows(laneId: lane.id, segmentOverride: "B9")
             rows.append(ResultadoRowV2(
                 kind: .pair(laneId: lane.id),
-                title: !mine ? mySide.joined(separator: " – ") : (partners.isEmpty ? "pareja" : "con " + partners.joined(separator: " – ")),
+                title: !mySide.contains(yoAlias) ? mySide.joined(separator: " – ") : (partners.isEmpty ? "pareja" : "con " + partners.joined(separator: " – ")),
                 rivalsText: rivalSide.joined(separator: " – "),
                 strokesReceiver: lane.strokes > 0 ? lane.strokeCarrier : nil,
                 strokesAmount: lane.strokes,

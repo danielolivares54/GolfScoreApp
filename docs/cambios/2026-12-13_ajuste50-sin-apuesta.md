@@ -28,6 +28,19 @@ Tests **340 de 340** ✅ (334 + 6 nuevas). La prueba de Doble B9 con Ajuste se s
 
 Antes del cambio ninguna prueba cubría el dinero del Ajuste: el total de las rondas con Ajuste ya jugadas cambia al abrirlas (antes pagaba de más).
 
+### Vuelta 2 (13-dic) — el ajuste sale del F9, con paso 50% o ±1 (rama cambio/2026-12-13-ajuste50-paso-f9)
+Daniel: "deben ser sobre los F9, lo demás está bien en Ajuste 50; pregunta si es ±1 o 50%, se deducen o agregan de los F9".
+- Antes: dentro de la ronda, 0.5 × hoyos ganados (o perdidos) del F9; al cerrar, 0.5 × (ganados − perdidos). Dos fórmulas distintas.
+- Ahora (una sola, individual y parejas): **paso × (hoyos ganados − hoyos perdidos del F9 del receptor)**; va arriba → se le quitan strokes, va abajo → se le agregan. El paso se elige por match: **½ stroke (50%, por defecto) o 1 stroke (±1)**, con un selector que aparece al activar Ajuste 50 (hoja del B9 y Detalle del match). El cierre usa el mismo paso.
+- Archivos: `Caddy_Score/MatchManager.swift`, `V2/B9InicioV2.swift` (`Adjust50StepPickerV2`), `V2/MatchDetailV2.swift`. Prueba nueva: el paso ±1 mueve el doble que el 50%. Tests 341 de 341 ✅.
+- **Cambia dinero** respecto al build subido hoy (la fórmula con "hoyos ganados" daba más strokes que la diferencia). No vi el selector en pantalla. El paso elegido no se guarda si se cierra la app (igual que el estado del Ajuste de individuales).
+
+### Vuelta 3 (13-dic) — las parejas se ven desde el lado del usuario, no de la base
+Daniel (captura del Detalle: base ROB+FED vs DAN+JLC, "DAN+JLC paga a ROB+FED", +$60 en verde): él pierde y la cifra sale verde; el F9 que ganaron sale en rojo. Eso era el signo de la base (el de ayer en Resultados lo dejó así a propósito; Daniel pidió revisarlo).
+- Regla: si el usuario juega **contra la base**, todo se invierte a su lado: dinero (verde = gana el usuario), chips de F9/B9/Match/Carry/Unidades, título ("con JLC") y el "X paga a Y" del total. Si está en la base, o no juega en la pareja, se ve como la base.
+- `pairUserSign(lane)` en `MatchManager`; el wallet de parejas ya sale con ese signo (así también suman bien el total de Resultados y el historial); `matchResumenV2` intercambia jugador/oponente; Resultados vuelve a usar el signo del usuario.
+- Antes del cambio, el total "Llevas ganado" sumaba el dinero de esa pareja con el signo de la base (error de signo). Tests 342 de 342 ✅ (1 nueva, débil: comprueba lado, nombres y que Resultados = wallet). **No vi la pantalla.** Cambia el signo del dinero de las parejas donde el usuario no es base.
+
 ## 3. Revisión
 _(lo llena Claude chat)_
 
