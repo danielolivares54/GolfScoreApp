@@ -421,6 +421,10 @@ struct HoleScreenV2: View {
     private var nextHoleButton: some View {
         Button {
             guard currentHoleIndex < playOrder.count - 1 else { return }
+            // Lo que no se tocó vale par: sin esto había que dar −/+ para que el hoyo contara.
+            for player in matchManager.players where matchManager.getScore(hole: currentHole, player: player.alias) == 0 {
+                applyEntry(strokes: par, player: player)
+            }
             // Al terminar el primer nueve, una sola hoja para decidir el refresh de B9 de todos los matches.
             let endsFirstNine = currentHoleIndex == 8 && playOrder.count > 9
             currentHoleIndex += 1

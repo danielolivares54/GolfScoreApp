@@ -198,8 +198,8 @@ final class WatchModel: NSObject, WCSessionDelegate {
             guard !Task.isCancelled, self.phase == .sending else { return }
             self.card.processing = false
             self.phase = .failed(self.queuedWhileAsleep
-                ? "Enviado. Se anota cuando el iPhone despierte; abre Caddie Score para acelerarlo."
-                : "El iPhone no respondió. Abre Caddie Score en el iPhone y vuelve a dictar.")
+                ? "✓ Guardado en el reloj. Se manda y se anota cuando el iPhone despierte; abre Caddie Score para acelerarlo."
+                : "El iPhone no confirmó. Puede que ya se haya anotado: revisa la tarjeta antes de volver a dictar.")
             WKInterfaceDevice.current().play(.failure)
         }
     }
