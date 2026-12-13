@@ -513,6 +513,8 @@ class MatchManager: ObservableObject {
     // resultado del F9 (ver individualAdjust50Profile/pairAdjust50Profile) — mutuamente excluyente
     // con Carry para el mismo rival/pareja (SSOT Sección 7).
     @Published var individualAdjust50Opponents: Set<String> = []
+    /// Cuánto mueve cada hoyo de diferencia del F9 al Ajuste 50: 0.5 (50%, por defecto) o 1 (±1). Llave "i:ALIAS" o "p:UUID".
+    @Published var adjust50StepByKey: [String: Double] = [:]
     @Published var pairAdjust50Lanes: Set<UUID> = []
     // Cuando el ajuste se invierte de lado (ver pairAdjust50Profile) y ese lado tiene 2
     // compañeros, quién de ellos recibe el stroke invertido — elegido por el usuario, igual que
@@ -2069,6 +2071,27 @@ class MatchManager: ObservableObject {
         saveBetConfig()
     }
 
+    /// Signo con el que el usuario ve una pareja: -1 si juega del lado contrario a la base (su dinero y sus cifras van invertidos
+    /// respecto a la base); 1 si está en la base o no juega en esa pareja (se ve como la base).
+    func pairUserSign(_ lane: LaneModel) -> Int {
+        (!lane.base.contains(yoAlias) && lane.opp.contains(yoAlias)) ? -1 : 1
+    }
+
+    func adjust50Step(forOpponent alias: String) -> Double { adjust50StepByKey["i:\(alias)"] ?? 0.5 }
+    func adjust50Step(forLane id: UUID) -> Double { adjust50StepByKey["p:\(id.uuidString)"] ?? 0.5 }
+    func setAdjust50Step(_ step: Double, for target: UnitLogTarget) {
+        switch target {
+        case .individual(let alias): adjust50StepByKey["i:\(alias)"] = step
+        case .pair(let id): adjust50StepByKey["p:\(id.uuidString)"] = step
+        }
+    }
+    func adjust50Step(for target: UnitLogTarget) -> Double {
+        switch target {
+        case .individual(let alias): return adjust50Step(forOpponent: alias)
+        case .pair(let id): return adjust50Step(forLane: id)
+        }
+    }
+
     func isIndividualAdjust50Active(opponentAlias: String) -> Bool {
         individualAdjust50Opponents.contains(opponentAlias)
     }
@@ -2104,9 +2127,9 @@ class MatchManager: ObservableObject {
         let receiverLosses = receiverIsYo ? yoLosses : yoWins
 
         let delta: Double
-        if receiverWins > receiverLosses { delta = -0.5 * Double(receiverWins) }
-        else if receiverLosses > receiverWins { delta = 0.5 * Double(receiverLosses) }
-        else { delta = 0 }
+        // Sobre el F9: la diferencia de hoyos (ganados − perdidos) del receptor × el paso elegido (50% o ±1).
+        // Va arriba en el F9 → se le quitan strokes; va abajo → se le agregan.
+        delta = -adjust50Step(forOpponent: opponentAlias) * Double(receiverWins - receiverLosses)
 
         let adjusted = normalAmount + delta
         if adjusted > 0.001 {
@@ -2368,9 +2391,7 @@ class MatchManager: ObservableObject {
         let receiverLosses = receiverInBase ? baseLosses : baseWins
 
         let delta: Double
-        if receiverWins > receiverLosses { delta = -0.5 * Double(receiverWins) }
-        else if receiverLosses > receiverWins { delta = 0.5 * Double(receiverLosses) }
-        else { delta = 0 }
+        delta = -adjust50Step(forLane: laneId) * Double(receiverWins - receiverLosses)
 
         return (receiverInBase, normalCarrier, normalB9Total + delta)
     }
@@ -2797,24 +2818,24 @@ class MatchManager: ObservableObject {
                     opponentAlias: nil,
                     laneId: lane.id,
                     activationSummary: switches.summary,
-                    vueltaPoints: vPts,
-                    presionPoints: pPts,
-                    carryPoints: cPts,
+                    vueltaPoints: vPts * pairUserSign(lane),
+                    presionPoints: pPts * pairUserSign(lane),
+                    carryPoints: cPts * pairUserSign(lane),
                     carryActive: carryActive,
-                    adjust50Points: aPts,
+                    adjust50Points: aPts * pairUserSign(lane),
                     adjust50Active: adjust50Active,
                     doublePressActive: doublePressActive,
-                    matchPoints: mPts,
-                    unitsPoints: uPts,
-                    vueltaMoney: vMoney,
-                    presionMoney: pMoney,
-                    carryMoney: cMoney,
-                    adjust50Money: aMoney,
-                    matchMoney: mMoney,
-                    unitsMoney: uMoney,
-                    totalMoney: total,
-                    f9Money: f9Money,
-                    b9Money: b9Money
+                    matchPoints: mPts * pairUserSign(lane),
+                    unitsPoints: uPts * pairUserSign(lane),
+                    vueltaMoney: vMoney * pairUserSign(lane),
+                    presionMoney: pMoney * pairUserSign(lane),
+                    carryMoney: cMoney * pairUserSign(lane),
+                    adjust50Money: aMoney * pairUserSign(lane),
+                    matchMoney: mMoney * pairUserSign(lane),
+                    unitsMoney: uMoney * pairUserSign(lane),
+                    totalMoney: total * pairUserSign(lane),
+                    f9Money: f9Money * pairUserSign(lane),
+                    b9Money: b9Money * pairUserSign(lane)
                 )
             )
         }
@@ -3912,7 +3933,7 @@ extension MatchManager {
                 // individualAdjust50Profile dentro de la ronda (ganados se restan, perdidos se suman, 0.5 por
                 // hoyo), proyectada sobre el B9 recién jugado como si fuera el F9 de un ajuste nuevo.
                 let (wins, losses) = self.individualB9WinLossCount(opponentAlias: opp)
-                delta = 0.5 * Double(wins - losses)
+                delta = adjust50Step(forOpponent: opp) * Double(wins - losses)
                 summary = "⚖️ Ajuste 50 (B9 \(wins)-\(losses)) · " + base
                 // Nota de cierre: con cuántos strokes se jugó y qué falta ajustar en la siguiente ronda.
                 let strokes = individualStrokeSummaryLine(opponentAlias: opp) ?? "0 strokes"

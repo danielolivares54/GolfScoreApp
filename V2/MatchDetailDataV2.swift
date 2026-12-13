@@ -114,6 +114,7 @@ extension MatchManager {
         var carryVuelta = 0, carryPres: [Int] = []
         var entries: [UnitLogEntry] = []
         var sign = 1
+        var baseName = "", oppName = ""
 
         switch target {
         case .individual(let opp):
@@ -136,14 +137,17 @@ extension MatchManager {
             guard let lane = lanes.first(where: { $0.id == laneId }) else { return nil }
             // La billetera de pareja viene del lado base: la v1 pasa los chips desde la perspectiva de yo
             // y luego los regresa a la del lado base (mismo `sign` dos veces). Se conserva igual.
-            sign = lane.base.contains(yo) ? 1 : -1
-            jugador = lane.base.joined(separator: "+")
-            oponente = lane.opp.joined(separator: "+")
+            // Todo se muestra desde el lado del usuario: si juega contra la base, jugador = su lado y las cifras y el dinero se invierten.
+            sign = pairUserSign(lane)
+            baseName = lane.base.joined(separator: "+")
+            oppName = lane.opp.joined(separator: "+")
+            jugador = sign == 1 ? baseName : oppName
+            oponente = sign == 1 ? oppName : baseName
             strokes = pairStrokesConvenio(laneId: laneId)
-            f9V = pairF9Vuelta(laneId: laneId) * sign
-            b9V = (pairZoomRows(laneId: laneId, segmentOverride: "B9").last?.vueltaAccum ?? 0) * sign
-            f9Pres = pairF9Presion(laneId: laneId).map { $0 * sign }
-            b9Pres = pairB9Presion(laneId: laneId).map { $0 * sign }
+            f9V = pairF9Vuelta(laneId: laneId)
+            b9V = pairZoomRows(laneId: laneId, segmentOverride: "B9").last?.vueltaAccum ?? 0
+            f9Pres = pairF9Presion(laneId: laneId)
+            b9Pres = pairB9Presion(laneId: laneId)
             carryActive = isPairCarryActive(laneId: laneId)
             doublePressActive = isPairDoublePressActive(laneId: laneId)
             adjust50Active = isPairAdjust50Active(laneId: laneId)
@@ -151,7 +155,7 @@ extension MatchManager {
             carryPres = pairCarryPresionB9(laneId: laneId)
             for seg in ["F9", "B9"] {
                 entries += unitLogEntriesForZoom(segmentOverride: seg, includeIndividual: false, includePair: true)
-                    .filter { $0.scope == .parejas && $0.player == jugador && $0.vs == oponente }
+                    .filter { $0.scope == .parejas && $0.player == baseName && $0.vs == oppName }
             }
         }
         entries.sort { $0.hole < $1.hole }
@@ -163,8 +167,8 @@ extension MatchManager {
         let roundDone = isRoundComplete()
 
         let unitLines: [String] = entries.isEmpty ? ["Sin unidades registradas"] : entries.map(\.lineV2)
-        let campoTotal = entries.filter { !$0.type.hasPrefix("OYES") }.reduce(0) { $0 + $1.units }
-        let oyesTotal = entries.filter { $0.type.hasPrefix("OYES") }.reduce(0) { $0 + $1.units }
+        let campoTotal = sign * entries.filter { !$0.type.hasPrefix("OYES") }.reduce(0) { $0 + $1.units }
+        let oyesTotal = sign * entries.filter { $0.type.hasPrefix("OYES") }.reduce(0) { $0 + $1.units }
 
         return MatchResumen(
             jugador: jugador, oponente: oponente, strokes: strokes,

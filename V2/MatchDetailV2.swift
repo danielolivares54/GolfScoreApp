@@ -178,6 +178,7 @@ struct MatchDetailV2: View {
                         }
                     }
                 }
+                if state.adjust50Active { Adjust50StepPickerV2(matchManager: matchManager, target: target) }
 
                 // Solo se pregunta cuál de los dos lleva el stroke cuando el Carry se lo pasa a la pareja que lo pidió
                 // (antes ninguno recibía strokes). Si ya recibían, o eran quienes los daban, no cambia nada y no se

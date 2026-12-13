@@ -5,6 +5,7 @@
 //
 
 import Foundation
+import CryptoKit
 import WatchConnectivity
 import os
 
@@ -124,11 +125,30 @@ final class WatchBridgeV2: NSObject, WCSessionDelegate {
 
     /// Procesa el audio ya, o lo deja en cola si el match aún no está listo.
     private func enqueueOrProcess(_ copy: URL) {
+        // El mismo audio puede llegar dos veces (mensaje y cola de archivos, o un reenvío): se procesa una sola vez.
+        // Si no, el duplicado caía en el hoyo que ya estuviera en pantalla (el siguiente) y lo anotaba ahí.
+        if let data = try? Data(contentsOf: copy), Self.alreadySeen(data) {
+            watchLog.notice("audio repetido del reloj: se ignora")
+            try? FileManager.default.removeItem(at: copy)
+            return
+        }
         Task { @MainActor in
             guard let coordinator = self.coordinator else { self.pendingAudio.append(copy); return }
             await coordinator.receiveAudio(copy)
             try? FileManager.default.removeItem(at: copy)
         }
+    }
+
+    /// Huellas de los últimos 50 audios recibidos (se guardan para que un reenvío tras reabrir la app tampoco duplique).
+    private static let seenKey = "watch.seenAudioHashes"
+
+    static func alreadySeen(_ data: Data) -> Bool {
+        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        var seen = UserDefaults.standard.stringArray(forKey: seenKey) ?? []
+        if seen.contains(hash) { return true }
+        seen.append(hash)
+        UserDefaults.standard.set(Array(seen.suffix(50)), forKey: seenKey)
+        return false
     }
 
     /// Órdenes: lápiz, goma, Anotar, Deshacer.

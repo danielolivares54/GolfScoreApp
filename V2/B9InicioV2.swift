@@ -129,6 +129,7 @@ struct B9InicioV2: View {
                             }
                         }
                     }
+                    if state.adjust50Active { Adjust50StepPickerV2(matchManager: matchManager, target: target) }
                     if state.doublePressActive {
                         Text("Con Doble B9, todo lo del B9 vale el doble")
                             .font(.v2Label).foregroundStyle(CSV2.unitFg)
@@ -202,3 +203,25 @@ struct B9InicioV2: View {
     return B9InicioV2(matchManager: manager)
 }
 #endif
+
+
+/// Con Ajuste 50 activo: cuánto mueve cada hoyo de diferencia del F9 a los strokes del B9 (50% o ±1 stroke).
+struct Adjust50StepPickerV2: View {
+    @ObservedObject var matchManager: MatchManager
+    let target: UnitLogTarget
+
+    var body: some View {
+        let step = matchManager.adjust50Step(for: target)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Ajuste 50: cada hoyo de diferencia del F9 quita o agrega…").font(.v2Label).foregroundStyle(CSV2.secondary)
+            Picker("Ajuste 50", selection: Binding(
+                get: { step >= 1 ? 1.0 : 0.5 },
+                set: { matchManager.setAdjust50Step($0, for: target) }
+            )) {
+                Text("½ stroke (50%)").tag(0.5)
+                Text("1 stroke (±1)").tag(1.0)
+            }
+            .pickerStyle(.segmented)
+        }
+    }
+}
