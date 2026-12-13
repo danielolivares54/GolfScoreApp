@@ -193,7 +193,7 @@ struct HistorialV2: View {
                     ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
                         RowDividerV2()
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("H\(note.hole)").font(.v2Body).foregroundStyle(CSV2.ink)
+                            Text(note.hole == 0 ? "Cierre" : "H\(note.hole)").font(.v2Body).foregroundStyle(CSV2.ink)
                             Text(note.alias).font(.v2Label).bold().foregroundStyle(CSV2.ink)
                             Text(note.text).font(.v2Label).foregroundStyle(CSV2.secondary)
                             Spacer(minLength: 0)

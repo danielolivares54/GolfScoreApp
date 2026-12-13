@@ -2204,6 +2204,13 @@ class MatchManager: ObservableObject {
         return b9.compactMap { holeResultVsYoAdjust50(opponentAlias: opponentAlias, hole: $0, receiver: profile.receiver, amount: profile.amount) }.reduce(0, +)
     }
 
+    /// Resultado hoyo por hoyo del B9 con los strokes del Ajuste 50 (para contar su vuelta y sus presiones).
+    func individualAdjust50ValuesB9(opponentAlias: String) -> [Int?] {
+        guard isIndividualAdjust50Active(opponentAlias: opponentAlias) else { return [] }
+        let profile = individualAdjust50Profile(opponentAlias: opponentAlias)
+        return Array(playOrder().suffix(9)).map { holeResultVsYoAdjust50(opponentAlias: opponentAlias, hole: $0, receiver: profile.receiver, amount: profile.amount) }
+    }
+
     func pairCarryEligibleRequester(laneId: UUID) -> String? {
         pairCarryEligibleTeam(laneId: laneId).first
     }
@@ -2469,6 +2476,13 @@ class MatchManager: ObservableObject {
         return b9.compactMap { pairResultAdjust50(hole: $0, lane: lane, receiver: profile.receiver, amount: profile.amount) }.reduce(0, +)
     }
 
+    /// Resultado hoyo por hoyo del B9 con los strokes del Ajuste 50 (para contar su vuelta y sus presiones).
+    func pairAdjust50ValuesB9(laneId: UUID) -> [Int?] {
+        guard isPairAdjust50Active(laneId: laneId), let lane = lanes.first(where: { $0.id == laneId }) else { return [] }
+        let profile = pairAdjust50Profile(laneId: laneId)
+        return Array(playOrder().suffix(9)).map { pairResultAdjust50(hole: $0, lane: lane, receiver: profile.receiver, amount: profile.amount) }
+    }
+
     func pairCarryResultB9(laneId: UUID) -> Int {
         guard let lane = lanes.first(where: { $0.id == laneId }),
               isPairCarryActive(laneId: laneId),
@@ -2617,6 +2631,9 @@ class MatchManager: ObservableObject {
             let pPts = switches.presion ? presionPts : 0
             let cPts = (switches.carry && carryActive) ? carryPts : 0
             let aPts = (switches.adjust50 && adjust50Active) ? adjust50Pts : 0
+            // Ajuste 50 activo: el B9 se juega SOLO con los strokes del Ajuste (el B9 original paga $0).
+            let adjOn = switches.adjust50 && adjust50Active
+            let adjP = adjOn ? pressureNet(values: individualAdjust50ValuesB9(opponentAlias: opp), threshold: 2) : 0
             let mPts = switches.match ? matchPts : 0
             let uPts = (switches.units ? unitsPts : 0) + puttsPts
 
@@ -2648,10 +2665,10 @@ class MatchManager: ObservableObject {
                 mMoney = 0
             } else {
                 vMoney = switches.vuelta
-                    ? signedUnit(f9V) * ov.vueltaValue + signedUnit(b9V) * ov.vueltaValue * dpMultiplier
+                    ? signedUnit(f9V) * ov.vueltaValue + (adjOn ? 0 : signedUnit(b9V) * ov.vueltaValue * dpMultiplier)
                     : 0
                 pMoney = switches.presion
-                    ? f9P * ov.presionValue + b9P * ov.presionValue * dpMultiplier
+                    ? f9P * ov.presionValue + (adjOn ? 0 : b9P * ov.presionValue * dpMultiplier)
                     : 0
                 mMoney = (switches.match && roundComplete) ? mPts * ov.matchValue : 0
             }
@@ -2663,7 +2680,9 @@ class MatchManager: ObservableObject {
                 pressureNet(values: individualCarryValuesB9(opponentAlias: opp, requester: $0), threshold: 2)
             } ?? 0
             let cMoney = carryOn ? signedUnit(carryPts) * ov.vueltaValue + carryPres * ov.presionValue : 0
-            let aMoney = aPts * ov.vueltaValue
+            // Ajuste 50 paga como una vuelta normal del B9 ajustado: ±1 vuelta + las presiones de ese B9.
+            // "Doble B9" (si está puesto) duplica el valor; si no, vale el original.
+            let aMoney = adjOn ? (signedUnit(aPts) * ov.vueltaValue + adjP * ov.presionValue) * dpMultiplier : 0
             let uMoney = uPts * ov.unitValue
             let total = vMoney + pMoney + cMoney + aMoney + mMoney + uMoney
             let f9Money: Int
@@ -2674,7 +2693,7 @@ class MatchManager: ObservableObject {
             } else {
                 f9Money = (switches.vuelta ? signedUnit(f9V) * ov.vueltaValue : 0)
                     + (switches.presion ? f9P * ov.presionValue : 0)
-                b9Money = (switches.vuelta ? signedUnit(b9V) * ov.vueltaValue * dpMultiplier : 0)
+                b9Money = adjOn ? 0 : (switches.vuelta ? signedUnit(b9V) * ov.vueltaValue * dpMultiplier : 0)
                     + (switches.presion ? b9P * ov.presionValue * dpMultiplier : 0)
             }
             lines.append(
@@ -2730,6 +2749,8 @@ class MatchManager: ObservableObject {
             let pPts = switches.presion ? presionPts : 0
             let cPts = (switches.carry && carryActive) ? carryPts : 0
             let aPts = (switches.adjust50 && adjust50Active) ? adjust50Pts : 0
+            let adjOn = switches.adjust50 && adjust50Active
+            let adjP = adjOn ? pressureNet(values: pairAdjust50ValuesB9(laneId: lane.id), threshold: 3) : 0
             let mPts = switches.match ? matchPts : 0
             let uPts = switches.units ? unitsPts : 0
 
@@ -2747,10 +2768,10 @@ class MatchManager: ObservableObject {
                 tiedMatchMoney = 0
             } else {
                 vMoney = switches.vuelta
-                    ? signedUnit(f9V) * vueltaValue + signedUnit(b9V) * vueltaValue * dpMultiplier
+                    ? signedUnit(f9V) * vueltaValue + (adjOn ? 0 : signedUnit(b9V) * vueltaValue * dpMultiplier)
                     : 0
                 pMoney = switches.presion
-                    ? f9P * presionValue + b9P * presionValue * dpMultiplier
+                    ? f9P * presionValue + (adjOn ? 0 : b9P * presionValue * dpMultiplier)
                     : 0
                 tiedMatchMoney = nil
             }
@@ -2761,13 +2782,13 @@ class MatchManager: ObservableObject {
                 pressureNet(values: pairCarryValuesB9(lane: lane, requester: $0), threshold: 3)
             } ?? 0
             let cMoney = carryOn ? signedUnit(cPts) * vueltaValue + carryPres * presionValue : 0
-            let aMoney = aPts * vueltaValue
+            let aMoney = adjOn ? (signedUnit(aPts) * vueltaValue + adjP * presionValue) * dpMultiplier : 0
             let mMoney = tiedMatchMoney ?? (roundComplete ? mPts * matchValue : 0)
             let uMoney = uPts * unitValue
             let total = vMoney + pMoney + cMoney + aMoney + mMoney + uMoney
             let f9Money = f9Tied ? pMoney : (switches.vuelta ? signedUnit(f9V) * vueltaValue : 0)
                 + (switches.presion ? f9P * presionValue : 0)
-            let b9Money = f9Tied ? vMoney : (switches.vuelta ? signedUnit(b9V) * vueltaValue * dpMultiplier : 0)
+            let b9Money = f9Tied ? vMoney : adjOn ? 0 : (switches.vuelta ? signedUnit(b9V) * vueltaValue * dpMultiplier : 0)
                 + (switches.presion ? b9P * presionValue * dpMultiplier : 0)
             lines.append(
                 WalletLine(
@@ -3434,7 +3455,7 @@ class MatchManager: ObservableObject {
 
     // Presión neta al cierre del segmento:
     // suma +1 por cada presión abierta positiva y -1 por cada negativa.
-    private func pressureNet(values: [Int?], threshold: Int) -> Int {
+    func pressureNet(values: [Int?], threshold: Int) -> Int {
         let compact = values.compactMap { $0 }
         if compact.isEmpty { return 0 }
         let last = pressureStates(values: compact, threshold: threshold).last ?? []
@@ -3893,6 +3914,9 @@ extension MatchManager {
                 let (wins, losses) = self.individualB9WinLossCount(opponentAlias: opp)
                 delta = 0.5 * Double(wins - losses)
                 summary = "⚖️ Ajuste 50 (B9 \(wins)-\(losses)) · " + base
+                // Nota de cierre: con cuántos strokes se jugó y qué falta ajustar en la siguiente ronda.
+                let strokes = individualStrokeSummaryLine(opponentAlias: opp) ?? "0 strokes"
+                summary += " · Se jugó con \(strokes); ajustar en la siguiente ronda"
             } else {
                 // El match completo (F9+B9, 18 hoyos) define quién gana — no solo el B9. matchTotal > 0 = yo gané:
                 // el rival recibe un golpe más (+1); matchTotal < 0 = yo perdí: da un golpe más (-1). Un empate (0)
@@ -3900,6 +3924,8 @@ extension MatchManager {
                 let matchTotal = f9 + b9
                 delta = matchTotal > 0 ? 1 : (matchTotal < 0 ? -1 : 0)
             }
+            // La apuesta editada a mano (p. ej. match de 100 a 50) queda escrita en el resumen del Directorio.
+            if let edit = betEditNoteV2(for: .individual(opp)) { summary += " · " + edit }
             // Si la plantilla de este rival no pide ajuste entre rondas, el match se registra igual pero sin mover strokes.
             if !carryEnabled { delta = 0 }
             // F9 en cero (R13): salió Carry con el precio combinado. Esa es la regla de apuesta de este jugador y los
@@ -3961,7 +3987,7 @@ extension MatchManager {
             startHole: self.startHole, players: players, lines: lines,
             totalMoney: snapshot.totalMoney, closedAt: Date(),
             oyesWinsByAlias: oyesWins,
-            notes: roundNotes().isEmpty ? nil : roundNotes()
+            notes: (roundNotes() + closingBetNotesV2()).isEmpty ? nil : (roundNotes() + closingBetNotesV2())
         )
         guard let roundsDir = RoundResultFile.closedRoundsDirectory() else { return }
         try? FileManager.default.createDirectory(at: roundsDir, withIntermediateDirectories: true)
