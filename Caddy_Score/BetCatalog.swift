@@ -69,6 +69,22 @@ final class BetTemplateStore: ObservableObject {
     init() {
         load()
         if entries.isEmpty { seedDefaults() }
+        ensureNoBetTemplate()
+    }
+
+    /// Tag "Sin apuesta": todo en cero, para un match en el que no se apuesta (el match se juega y se registra, sin dinero).
+    static let noBetId = "SINAP"
+
+    private func ensureNoBetTemplate() {
+        guard !entries.contains(where: { $0.id == Self.noBetId }) else { return }
+        entries.append(BetTemplate(
+            id: Self.noBetId, name: "Sin apuesta",
+            vueltaValue: 0, presionValue: 0, matchValue: 0, unitValue: 0,
+            puttsEnabled: false, puttsBetMode: .hole18, puttsBetUnits: 0,
+            b9MultiplierAvailable: false, carryMatchEnabled: false,
+            carryB9Available: false, adjust50Available: false
+        ))
+        save()
     }
 
     func upsert(_ template: BetTemplate) {

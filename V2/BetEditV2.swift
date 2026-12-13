@@ -74,6 +74,39 @@ extension MatchManager {
         return (t.vueltaValue, t.presionValue, t.matchValue, t.unitValue) != (v.vueltaValue, v.presionValue, v.matchValue, v.unitValue)
     }
 
+    /// "Editado: match $50 (tag $100)" — lo que cambió respecto al tag; nil si nada cambió.
+    func betEditNoteV2(for target: UnitLogTarget) -> String? {
+        let v = betValuesV2(for: target)
+        guard let id = v.templateId, let t = BetTemplateStore.shared.entries.first(where: { $0.id == id }) else { return nil }
+        var parts: [String] = []
+        if v.vueltaValue != t.vueltaValue { parts.append("vuelta $\(v.vueltaValue) (tag $\(t.vueltaValue))") }
+        if v.presionValue != t.presionValue { parts.append("presión $\(v.presionValue) (tag $\(t.presionValue))") }
+        if v.matchValue != t.matchValue { parts.append("match $\(v.matchValue) (tag $\(t.matchValue))") }
+        if v.unitValue != t.unitValue { parts.append("unidad $\(v.unitValue) (tag $\(t.unitValue))") }
+        return parts.isEmpty ? nil : "Apuesta \(t.name) editada: " + parts.joined(separator: ", ")
+    }
+
+    /// Notas del cierre de la ronda: matches con Ajuste 50 (con qué strokes se jugó) y apuestas editadas.
+    /// Van con hole 0 (no son de un hoyo).
+    func closingBetNotesV2() -> [RoundResultNote] {
+        var notes: [RoundResultNote] = []
+        for opp in players.map(\.alias) where opp != yoAlias {
+            if isIndividualAdjust50Active(opponentAlias: opp) {
+                let line = individualStrokeSummaryLine(opponentAlias: opp) ?? "0 strokes"
+                notes.append(RoundResultNote(hole: 0, alias: opp, text: "Ajuste 50: se jugó con \(line); ajustar en la siguiente ronda"))
+            }
+            if let edit = betEditNoteV2(for: .individual(opp)) {
+                notes.append(RoundResultNote(hole: 0, alias: opp, text: edit))
+            }
+        }
+        for lane in activeLanes where isPairAdjust50Active(laneId: lane.id) {
+            let line = pairStrokeSummaryLine(laneId: lane.id) ?? "0 strokes"
+            notes.append(RoundResultNote(hole: 0, alias: lane.base.joined(separator: "+"),
+                                         text: "Ajuste 50: se jugó con \(line); ajustar en la siguiente ronda"))
+        }
+        return notes
+    }
+
     /// Lo que se muestra en el reporte en lugar de "Tag $50": "TPCH" o "TPCH · editado".
     func betTagLabelV2(for target: UnitLogTarget) -> String {
         guard let name = betTagNameV2(for: target) else { return "Apuesta" }

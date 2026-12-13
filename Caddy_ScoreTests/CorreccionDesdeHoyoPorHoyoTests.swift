@@ -35,7 +35,11 @@ struct CorreccionDesdeHoyoPorHoyoTests {
 
     @Test func theCellsThatMissSomethingAreMarked() {
         let m = DemoFixture.make()
-        // En la demo a DAN (quien lleva putts) le faltan los putts; es lo que avisa el semáforo del Hoyo ("Putts DAN").
+        // Sin apuesta de putts no se avisan los putts faltantes (punto/semáforo).
+        m.puttsBetUnits = 0
+        #expect(m.incompleteCellsV2()[1]?.contains("DAN") != true)
+        // Con la apuesta de putts, a DAN (quien los lleva) le faltan los putts: lo avisa el semáforo del Hoyo ("Putts DAN").
+        m.puttsBetUnits = 1
         #expect(m.incompleteCellsV2()[1]?.contains("DAN") == true)
         // Un score que falta también se marca.
         for i in m.players.indices where m.players[i].alias == "ROB" { m.players[i].scores[5] = nil }

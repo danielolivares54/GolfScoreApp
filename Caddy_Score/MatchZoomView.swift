@@ -985,7 +985,10 @@ enum HoleAudit {
                 hole: hole,
                 par: manager.getHole(hole)?.par ?? 4,
                 playerData: pd,
-                puttsTracked: Set(manager.players.map { $0.alias }.filter { manager.tracksPutts(alias: $0) })
+                // Los putts faltantes solo se avisan (punto/semáforo) cuando se usa la apuesta de putts.
+                puttsTracked: manager.puttsBetActive
+                    ? Set(manager.players.map { $0.alias }.filter { manager.tracksPutts(alias: $0) })
+                    : []
             )
         }
     }
