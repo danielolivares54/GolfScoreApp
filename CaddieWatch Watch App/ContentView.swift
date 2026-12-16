@@ -111,6 +111,9 @@ private struct HomeView: View {
             } else if model.context?.hasKey == false {
                 Text("Falta la clave de OpenAI en el iPhone").font(.wCaps).foregroundStyle(CSW.warning).multilineTextAlignment(.center)
             }
+            if !model.diag.isEmpty {   // diagnóstico del último dictado
+                Text(model.diag.joined(separator: "\n")).font(.system(size: 10)).foregroundStyle(CSW.secondary).multilineTextAlignment(.leading)
+            }
         }
         .padding(.horizontal, 6)
         }

@@ -48,6 +48,14 @@ final class WatchModel: NSObject, WCSessionDelegate {
     var contextUpdatedAt: Date?
     var contextUnreadable = false
     @ObservationIgnored private let pending = PendingDictationStore.standard()
+    /// Diagnóstico del último dictado: en qué paso va (se ve en el inicio) para saber dónde se queda si algo falla.
+    var diag: [String] = []
+
+    func trace(_ step: String) {
+        let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
+        diag.append("\(f.string(from: Date())) \(step)")
+        if diag.count > 5 { diag.removeFirst(diag.count - 5) }
+    }
 
     private var recorder: AVAudioRecorder?
     private var recordingURL: URL?
@@ -173,7 +181,11 @@ final class WatchModel: NSObject, WCSessionDelegate {
         recorder = nil
         recordingURL = nil
         try? AVAudioSession.sharedInstance().setActive(false)
+        let kb = ((try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0) / 1024
+        diag = []
+        trace("1 grabado \(kb) KB")
         guard WCSession.default.activationState == .activated else {
+            trace("sesión sin activar: guardado")
             // La sesión con el iPhone no está lista: el dictado no se descarta, se guarda y se manda cuando lo esté.
             if pending.add(copying: url) != nil {
                 pendingCount = pending.count
@@ -196,6 +208,7 @@ final class WatchModel: NSObject, WCSessionDelegate {
             try? await Task.sleep(for: .seconds(30))
             if self.card.processing { try? await Task.sleep(for: .seconds(45)) }
             guard !Task.isCancelled, self.phase == .sending else { return }
+            self.trace("sin respuesta del iPhone")
             self.card.processing = false
             self.phase = .failed(self.queuedWhileAsleep
                 ? "✓ Guardado en el reloj. Se manda y se anota cuando el iPhone despierte; abre Caddie Score para acelerarlo."
@@ -218,8 +231,10 @@ final class WatchModel: NSObject, WCSessionDelegate {
     private func sendAudio(_ url: URL) {
         let session = WCSession.default
         queuedWhileAsleep = !session.isReachable
+        trace(session.isReachable ? "2 enviado por mensaje" : "2 iPhone no alcanzable: a la cola")
         if session.isReachable, let data = try? Data(contentsOf: url), data.count < 1_000_000 {
-            session.sendMessage([WatchKey.audioHole: data], replyHandler: nil) { _ in
+            session.sendMessage([WatchKey.audioHole: data], replyHandler: nil) { error in
+                Task { @MainActor in self.trace("mensaje falló (\(error.localizedDescription)): a la cola") }
                 Task { @MainActor in self.queueForTransfer(url) }
             }
         } else {
@@ -276,6 +291,7 @@ final class WatchModel: NSObject, WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
         let name = fileTransfer.file.fileURL.lastPathComponent
         Task { @MainActor in
+            self.trace(error == nil ? "cola: entregada al iPhone" : "cola falló: \(error?.localizedDescription ?? "")")
             if error == nil, let entry = self.pending.entries.first(where: { $0.fileName == name }) {
                 self.pending.remove(id: entry.id)
             }
@@ -326,6 +342,8 @@ final class WatchModel: NSObject, WCSessionDelegate {
                     self.card.processing = false
                 }
             }
+            if phase == .sending, c.processing, !sawProcessing { trace("3 iPhone recibió y procesa") }
+            if phase == .sending, c.revision != revisionAtSend, !c.processing { trace(c.error != nil ? "4 iPhone respondió con error" : "4 tarjeta lista") }
             if phase == .sending, c.processing { sawProcessing = true }
             // Terminó la dictada: llegó otra revisión, o el iPhone ya había avisado "procesando" y ahora no (su revisión vuelve a 0 si se reabre).
             if phase == .sending, !c.processing, c.revision != revisionAtSend || sawProcessing { phase = .idle; timeout?.cancel() }
